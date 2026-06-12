@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="BrevetApp"/>
+  <meta name="theme-color" content="#0d1018"/>
+  <title>BrevetApp — Révision Brevet</title>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="apple-touch-icon" href="icon.png"/>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; background: #0d1018; }
+    body { overscroll-behavior: none; }
+    #root { min-height: 100vh; }
+    input, button { font-family: Georgia, serif; }
+    ::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+
+  <script type="text/babel">
+const MATIERES = {
+  français: {
+    icon: "✍️",
+    color: "#e8a87c",
+    fiches: [
+      {
+        titre: "⭐ Ce qui tombe le plus — Français",
+        contenu: [
+          { terme: "Texte autobiographique", def: "Genre le plus fréquent en compréhension au brevet. Roman d'enfance, souvenirs, passage à l'âge adulte. Attend : narrateur = auteur, point de vue interne, 1ère personne.", niveau: 1, ex: "2023 : extrait autobiographique sur l'enfance. 2022 : récit de souvenirs. 2021 : texte narratif à la 1ère personne. → Entraîne-toi à repérer le narrateur et le registre." },
+          { terme: "Figures de style — 2 à 4 pts garantis", def: "Question systématique : identifier et nommer comparaison, métaphore, personnification, hyperbole. Ce sont les 4 figures les plus demandées depuis 20 ans.", niveau: 1, ex: "Question type : 'Relevez une figure de style et expliquez son effet.' → Cite le texte entre guillemets + nom de la figure + effet produit en 1 phrase." },
+          { terme: "Imparfait / passé simple dans le récit", def: "Combo classique et systématique. Texte narratif au passé avec alternance imparfait (arrière-plan/description) et passé simple (action). Pièges sur l'accord du participe passé.", niveau: 1, ex: "Question type réécriture : 'Réécrivez ce passage à l'imparfait' ou 'Mettez au pluriel'. → Vérifie chaque accord, chaque terminaison." },
+          { terme: "Sujet d'imagination — suite de texte", def: "Un des deux sujets proposés à la rédaction. Souvent : imaginer la suite ou une lettre en rapport avec le texte. Respecter le style, le point de vue et les temps du texte d'origine.", niveau: 1, ex: "Texte au passé simple → ta rédaction doit aussi utiliser passé simple + imparfait. Texte à la 1ère personne → rédige à la 1ère personne." },
+          { terme: "Sujet de réflexion — texte argumentatif", def: "Deuxième choix de rédaction. Défendre un point de vue sur une question de société. Attendu : introduction + 2-3 arguments illustrés + conclusion. Connecteurs logiques obligatoires.", niveau: 1, ex: "Sujets classiques : les réseaux sociaux, la lecture, l'amitié, la liberté, la nature. → La rédaction vaut 40 pts sur 100 : c'est la partie la plus rentable du français." },
+          { terme: "Grammaire — natures et fonctions", def: "Questions récurrentes : identifier la nature d'un mot (nom, adjectif, pronom...) et sa fonction (sujet, COD, CC...). Propositions subordonnées souvent demandées.", niveau: 1, ex: "Question type : 'Quelle est la nature et la fonction du mot souligné ?' → Nature = ce que c'est (adjectif). Fonction = son rôle (épithète / attribut)." },
+          { terme: "Dictée — pièges classiques", def: "Accords sujet-verbe (sujets éloignés ou inversés). Accord du participe passé avec avoir. Homophones a/à, on/ont, son/sont, ces/ses. Infinitif ou participe en -é.", niveau: 1, ex: "Piège classique : 'Les enfants qu'il a vus' (COD avant = accord) ≠ 'Il a vu les enfants' (COD après = pas d'accord). → Relis toujours en cherchant le COD." },
+          { terme: "Réécriture — concordance des temps", def: "Exercice systématique : réécrire un passage en changeant le temps, la personne ou le nombre. Piège principal : les irréguliers et les accords en cascade.", niveau: 1, ex: "Réécrire au pluriel : 'Le soldat marchait lentement.' → 'Les soldats marchaient lentement.' Attention : l'adjectif s'accorde aussi." },
+        ],
+      },
+      {
+        titre: "Figures de style",
+        contenu: [
+          { terme: "Métaphore", def: "Comparaison sans outil comparatif. Ex : 'La vie est un long fleuve tranquille.'" },
+          { terme: "Comparaison", def: "Rapprochement avec 'comme', 'tel que', 'pareil à'. Ex : 'Il est fort comme un bœuf.'" },
+          { terme: "Personnification", def: "Donner des traits humains à un objet ou animal. Ex : 'Le vent hurle de colère.'" },
+          { terme: "Hyperbole", def: "Exagération à but expressif. Ex : 'Je meurs de faim.' / 'Je t'ai dit mille fois !'" },
+          { terme: "Antithèse", def: "Opposition de deux idées pour créer un contraste. Ex : 'Je vis, je meurs.'" },
+          { terme: "Anaphore", def: "Répétition d'un mot ou groupe en début de phrases. Ex : 'Je veux la paix. Je veux la justice.'" },
+          { terme: "Euphémisme", def: "Atténuer une réalité dure. Ex : 'Il nous a quittés' pour 'il est mort.'" },
+          { terme: "Ironie", def: "Dire le contraire de ce qu'on pense pour se moquer. Ex : 'Quelle belle idée !' (sarcastique)." },
+          { terme: "Allitération", def: "Répétition d'un son consonantique. Ex : 'Pour qui sont ces serpents qui sifflent sur vos têtes ?'" },
+          { terme: "Oxymore", def: "Deux termes contradictoires accolés. Ex : 'Cette obscure clarté.' / 'Un silence assourdissant.'" },
+          { terme: "Chiasme", def: "Inversion symétrique de deux éléments. Ex : 'Il faut manger pour vivre, et non vivre pour manger.'" },
+          { terme: "Gradation", def: "Énumération en ordre croissant ou décroissant. Ex : 'Un souffle, une ombre, un rien.'" },
+          { terme: "Apostrophe", def: "Interpellation directe d'un être ou d'une chose. Ex : 'Ô temps ! suspends ton vol.'" },
+          { terme: "Périphrase", def: "Remplacer un mot par une expression plus longue. Ex : 'L'astre du jour' pour 'le soleil'.'" },
+        ],
+      },
+      {
+        titre: "Genres & types de textes",
+        contenu: [
+          { terme: "Narratif", def: "Raconte une histoire avec des personnages, une intrigue et un dénouement.", niveau: 2, ex: "Un homme marche dans la rue. Soudain il reconnaît son ancien ami disparu depuis dix ans. → c'est narratif : il y a une action, un personnage, un événement." },
+          { terme: "Descriptif", def: "Décrit un lieu, un personnage ou une atmosphère. Souvent mélangé au narratif.", niveau: 2, ex: "La maison était vieille, ses murs gris, ses volets fermés. → pas d'action, on visualise. Indice : beaucoup d'adjectifs, imparfait." },
+          { terme: "Argumentatif", def: "Défend une thèse avec des arguments, exemples et une conclusion (essai, éditorial, discours).", niveau: 1, ex: "'Les réseaux sociaux sont dangereux pour les jeunes. En effet, ils provoquent de l'addiction. Par exemple, une étude montre que...' → thèse + argument + exemple." },
+          { terme: "Explicatif", def: "Explique un phénomène de façon objective. Pas d'opinion. (article encyclopédique, documentaire).", niveau: 2, ex: "'La photosynthèse est le processus par lequel les plantes transforment la lumière en énergie.' → on explique, pas d'avis personnel." },
+          { terme: "Injonctif", def: "Donne des ordres ou des conseils. Utilise l'impératif.", niveau: 2, ex: "'Préchauffez le four à 180°C. Ajoutez les œufs un à un.' → recette de cuisine. Ou : 'Ne fumez pas.' Indice : verbes à l'impératif." },
+          { terme: "Roman", def: "Récit long en prose : personnages fictifs, intrigue développée, registres variés.", niveau: 2, ex: "Les Misérables (Hugo) : roman social. L'Étranger (Camus) : roman philosophique. Harry Potter : roman de fantasy. Genre narratif." },
+          { terme: "Poésie", def: "Texte avec rythme, rimes, images poétiques. Organisé en vers et strophes.", niveau: 2, ex: "'Demain dès l'aube...' (Hugo) : poème lyrique. 'Le Dormeur du val' (Rimbaud) : sonnet. Indices : vers, strophes, rimes, images." },
+          { terme: "Théâtre", def: "Texte à jouer : répliques, didascalies (indications de jeu), actes et scènes.", niveau: 2, ex: "Antigone (Anouilh) : 'CRÉON. — Tu pouvais vivre. ANTIGONE. — Vous me dégoûtez tous.' Indice : noms de personnages suivis d'un tiret, didascalies entre parenthèses." },
+          { terme: "Fable", def: "Courte histoire allégorique avec une morale, souvent avec des animaux.", niveau: 3, ex: "'Le Corbeau et le Renard' (La Fontaine) : le corbeau flatté lâche son fromage. Morale : méfie-toi des flatteurs. Les animaux représentent des humains." },
+          { terme: "Nouvelle", def: "Récit court avec peu de personnages et une chute finale souvent surprenante." },
+          { terme: "Essai", def: "Réflexion argumentée sur un sujet. L'auteur défend ses idées (Montaigne, Voltaire)." },
+        ],
+      },
+      {
+        titre: "Poésie — formes & versification",
+        contenu: [
+          { terme: "Vers", def: "Ligne d'un poème. On compte les syllabes pour trouver le type de vers.", niveau: 2, ex: "'De-main, dès l'au-be, à l'heu-re où blan-chit la cam-pa-gne' → 12 syllabes = alexandrin. Pour compter : prononce lentement et tape dans tes mains à chaque syllabe." },
+          { terme: "Strophe", def: "Groupe de vers séparés par un blanc. Comme un paragraphe en poésie.", niveau: 2, ex: "Quatrain = 4 vers (le plus courant). Tercet = 3 vers. Distique = 2 vers. Un sonnet = 2 quatrains + 2 tercets = 14 vers au total." },
+          { terme: "Rime", def: "Retour du même son en fin de vers.", niveau: 1, ex: "Plates AABB : 'nuit/bruit, mer/hier'. Croisées ABAB : 'nuit/mer/bruit/hier'. Embrassées ABBA : 'nuit/mer/ciel/bruit'. Astuce : note la lettre de chaque rime et tu vois le schéma." },
+          { terme: "Sonnet", def: "Poème de 14 vers : 2 quatrains + 2 tercets. Forme fixe classique.", niveau: 2, ex: "'Le Dormeur du val' de Rimbaud = sonnet. 2 strophes de 4 vers + 2 strophes de 3 vers. La chute (surprise) est souvent dans le dernier vers : on découvre que le soldat est mort." },
+          { terme: "Alexandrin", def: "Vers de 12 syllabes, coupé en deux moitiés de 6 syllabes au milieu (= la césure).", niveau: 2, ex: "'De-main, dès l'au-be' (6) / 'à l'heu-re où blan-chit' (6) = 12 syllabes. La barre / marque la césure. Utilisé dans le théâtre classique (Racine, Corneille)." },
+          { terme: "Registre lyrique", def: "Exprime des émotions personnelles intenses : amour, tristesse, nostalgie, mélancolie.", niveau: 1, ex: "Indices : beaucoup de 'je', vocabulaire des émotions (pleurs, douleur, bonheur), exclamations, questions. Ex : 'Ô temps ! suspends ton vol' (Lamartine) → apostrophe + exclamation = lyrique." },
+          { terme: "Registre épique", def: "Évoque des exploits héroïques, des batailles, la grandeur. Donne une dimension extraordinaire.", niveau: 2, ex: "Indices : hyperboles ('des milliers d'ennemis'), amplifications, héros surhumain, champ lexical de la guerre. Ex : descriptions de batailles dans l'Iliade ou dans les poèmes de Hugo sur Napoléon." },
+          { terme: "Enjambement", def: "La phrase ne s'arrête pas à la fin du vers et continue sur le suivant. Crée fluidité ou tension.", niveau: 2, ex: "'Il est grand temps de rallumer les étoiles' / 'Un poète a dit qu'il faut…' → la phrase déborde sur le vers suivant. Contraire = vers-unité (la phrase s'arrête exactement à la fin du vers)." },
+          { terme: "Élision", def: "Suppression d'une voyelle finale devant une voyelle qui suit. Important pour compter les syllabes.", niveau: 3, ex: "'le ami' → 'l'ami' (1 syllabe, pas 2). En comptant les syllabes d'un vers, une élision = une seule syllabe. Ex : 'l'au-be' = 2 syllabes (pas 3)." },
+          { terme: "Diérèse", def: "Prononcer en deux syllabes une suite de voyelles qui se dirait normalement en une. Change le compte de syllabes.", niveau: 3, ex: "'vio-lon' normalement = 2 syllabes. Avec diérèse = 'vi-o-lon' = 3 syllabes. Le poète l'utilise pour atteindre le bon nombre de syllabes dans son vers." },
+        ],
+      },
+      {
+        titre: "Grammaire & analyse",
+        contenu: [
+          { terme: "Subjonctif présent", def: "Après 'que' + volonté, doute, sentiment, nécessité. Ex : 'Il faut que tu viennes.'" },
+          { terme: "Conditionnel", def: "Hypothèse ou politesse. Ex : 'Je voudrais un café.' / 'Si j'avais le temps, je lirais.'" },
+          { terme: "Participe passé", def: "Avec être : s'accorde avec le sujet. Avec avoir : s'accorde avec le COD placé AVANT." },
+          { terme: "COD / COI", def: "COD : sans préposition ('Je lis un livre'). COI : avec à/de ('Il parle à Paul')." },
+          { terme: "Proposition relative", def: "Introduite par un pronom relatif (qui, que, dont, où). Caractérise un nom." },
+          { terme: "Voix passive", def: "Le sujet subit l'action. Ex : 'La souris est mangée par le chat.' Auxiliaire être + pp." },
+          { terme: "Discours direct/indirect", def: "Direct : guillemets, tirets. Indirect : 'Il dit que…' (temps et pronoms changent)." },
+          { terme: "Complément circonstanciel", def: "CC de lieu (où ?), de temps (quand ?), de manière (comment ?), de cause (pourquoi ?)." },
+          { terme: "Apposition", def: "Nom ou groupe nominal qui précise le sujet, séparé par une virgule. Ex : 'Paris, capitale de la France, est belle.'" },
+          { terme: "Attribut du sujet", def: "Adjectif ou nom relié au sujet via un verbe d'état (être, paraître, sembler). Ex : 'Il est grand.'" },
+        ],
+      },
+      {
+        titre: "Compléments circonstanciels (CC)",
+        contenu: [
+          { terme: "CC de temps", def: "Indique quand l'action se passe. Questions : Quand ? À quelle heure ? Depuis combien de temps ? Ex : 'Il mange à midi.' / 'Depuis hier, il pleut.' Mots-clés : quand, lorsque, pendant, depuis, avant que, après que, dès que." },
+          { terme: "CC de lieu", def: "Indique où l'action se passe. Questions : Où ? D'où ? Jusqu'où ? Ex : 'Elle habite à Lyon.' / 'Il court dans le parc.' Mots-clés : où, ici, là-bas, devant, derrière, près de, loin de." },
+          { terme: "CC de cause", def: "Indique pourquoi l'action a lieu. Questions : Pourquoi ? Pour quelle raison ? Ex : 'Il rit parce qu'il est content.' / 'Elle pleure de joie.' Mots-clés : parce que, car, puisque, à cause de, grâce à, vu que, étant donné que." },
+          { terme: "CC de but", def: "Indique dans quel but l'action est faite. Questions : Dans quel but ? Pour quoi faire ? Ex : 'Il travaille pour réussir.' / 'Elle chuchote afin de ne pas réveiller.' Mots-clés : pour, afin de, afin que, pour que, de peur de, dans le but de." },
+          { terme: "CC de conséquence", def: "Indique le résultat de l'action. Questions : Avec quel résultat ? Ex : 'Il a trop mangé, si bien qu'il est malade.' Mots-clés : donc, ainsi, si bien que, de sorte que, c'est pourquoi, au point que." },
+          { terme: "CC de condition", def: "Indique une condition nécessaire à l'action. Questions : Sous quelle condition ? Ex : 'S'il fait beau, on sort.' / 'En cas de pluie, rentrez.' Mots-clés : si, à condition que, pourvu que, en cas de, à moins que." },
+          { terme: "CC de concession", def: "Indique une opposition ou une restriction. Questions : Malgré quoi ? Ex : 'Bien qu'il soit fatigué, il continue.' Mots-clés : bien que, quoique, même si, malgré, pourtant, cependant, or." },
+          { terme: "CC de manière", def: "Indique comment l'action se déroule. Questions : Comment ? De quelle façon ? Ex : 'Il parle doucement.' / 'Elle court sans s'arrêter.' Mots-clés : comme, ainsi, de cette façon, à la manière de, sans, avec." },
+          { terme: "CC de comparaison", def: "Établit une comparaison avec l'action. Ex : 'Il court comme un champion.' / 'Elle travaille autant que lui.' Mots-clés : comme, ainsi que, autant que, de même que, plus que, moins que." },
+          { terme: "CC d'opposition", def: "Indique une opposition entre deux faits. Ex : 'Lui travaille, alors qu'elle se repose.' Mots-clés : alors que, tandis que, au lieu de, contrairement à, à l'inverse de." },
+          { terme: "Comment identifier ?", def: "1. Pose la bonne question (quand ? où ? pourquoi ?...). 2. Essaie de le déplacer dans la phrase → si possible, c'est un CC. 3. Essaie de le supprimer → si la phrase reste correcte, c'est un CC (≠ complément essentiel)." },
+          { terme: "CC vs complément essentiel", def: "CC = déplaçable et supprimable. Ex : 'Il dort ici' (ici = CC). Complément essentiel = impossible à supprimer. Ex : 'Il va à Paris' (à Paris est essentiel au verbe aller)." },
+        ],
+      },
+      {
+        titre: "Conjugaison — temps clés",
+        contenu: [
+          { terme: "Présent de l'indicatif", def: "Action en cours ou vérité générale. Irréguliers à connaître : être, avoir, aller, faire, venir, pouvoir, vouloir, savoir." },
+          { terme: "Imparfait", def: "Description, habitude dans le passé. Terminaisons : -ais, -ais, -ait, -ions, -iez, -aient." },
+          { terme: "Passé simple", def: "Action ponctuelle dans le passé (récit littéraire). -ai/-is/-us selon le groupe." },
+          { terme: "Futur simple", def: "Action à venir. Terminaisons : -rai, -ras, -ra, -rons, -rez, -ront (+ infinitif)." },
+          { terme: "Passé composé", def: "Action passée terminée (langue orale/écrite moderne). Auxiliaire avoir ou être + participe passé." },
+          { terme: "Plus-que-parfait", def: "Action passée antérieure à une autre action passée. Ex : 'Il avait mangé avant de partir.'" },
+          { terme: "Subjonctif présent", def: "Terminaisons : -e, -es, -e, -ions, -iez, -ent. Radical souvent = 3e pers. pluriel présent." },
+          { terme: "Impératif présent", def: "Ordre ou conseil. 2 pers. : -e/-s/-s. Pas de pronom sujet. Ex : 'Mange ! Finis ! Viens !'" },
+        ],
+      },
+      {
+        titre: "Argumentation & rédaction",
+        contenu: [
+          { terme: "Thèse", def: "Idée principale défendue dans un texte argumentatif. Doit être clairement énoncée.", niveau: 1, ex: "Sujet : 'Internet est-il utile ?' → Ta thèse : 'Internet est un outil indispensable à la vie moderne.' C'est ta réponse directe au sujet." },
+          { terme: "Argument", def: "Raison qui soutient la thèse. Doit être logique et développé.", niveau: 1, ex: "Thèse : Internet est utile. Argument : 'Il permet d'accéder instantanément à toutes les connaissances du monde.' → ça répond à la question POURQUOI." },
+          { terme: "Exemple", def: "Illustration concrète d'un argument (fait réel, référence littéraire, statistique).", niveau: 1, ex: "Argument : Internet donne accès aux connaissances. Exemple : 'Ainsi, Wikipédia recense plus de 60 millions d'articles en 300 langues.' → le chiffre prouve l'argument." },
+          { terme: "Connecteurs logiques", def: "Cause : car, parce que, puisque. Conséquence : donc, ainsi, c'est pourquoi. Opposition : mais, or, cependant." },
+          { terme: "Concession", def: "Reconnaître une part de vérité dans la thèse adverse avant de la réfuter.", niveau: 2, ex: "'Certes, Internet peut être dangereux pour les jeunes, mais il reste un outil d'apprentissage irremplaçable.' → on concède un point adverse, puis on réfute avec 'mais'." },
+          { terme: "Registre polémique", def: "Attaque vivement une idée ou personne. Ironie, hyperbole, questions rhétoriques.", niveau: 3, ex: "'Vraiment, quelle brillante idée de supprimer les cours de sport !' (ironie). 'Cette décision est un désastre absolu.' (hyperbole). Voltaire dans ses pamphlets utilise ce registre." },
+          { terme: "Plan dialectique", def: "Thèse → Antithèse → Synthèse. Permet d'explorer deux points de vue opposés.", niveau: 2, ex: "Sujet : 'Les écrans sont-ils néfastes ?' I. Oui, ils sont dangereux (thèse). II. Mais ils ont aussi des avantages (antithèse). III. Tout dépend de l'usage qu'on en fait (synthèse)." },
+          { terme: "Introduction rédigée", def: "1. Accroche. 2. Présentation du texte/sujet. 3. Problématique. 4. Annonce du plan." },
+          { terme: "Conclusion rédigée", def: "1. Bilan des arguments. 2. Réponse à la problématique. 3. Ouverture (question plus large)." },
+        ],
+      },
+      {
+        titre: "Œuvres au programme",
+        contenu: [
+          { terme: "Antigone — Anouilh", def: "Pièce de théâtre (1944). Antigone s'oppose à Créon pour enterrer son frère. Thèmes : devoir, liberté, mort. Écrite sous l'Occupation." },
+          { terme: "Le Roman de Renart", def: "Récit médiéval (XIIe s.) : fables en vers mettant en scène des animaux. Satire de la société féodale." },
+          { terme: "Manon Lescaut — Prévost", def: "Roman (1731). Histoire d'amour tragique entre le chevalier Des Grieux et Manon. Thèmes : passion, liberté, destin." },
+          { terme: "Les Misérables — Hugo", def: "Roman (1862). Jean Valjean, bagnard repenti, face à l'injustice sociale. Thèmes : miséricorde, justice, rédemption." },
+          { terme: "L'Étranger — Camus", def: "Roman (1942). Meursault, indifférent, tue un Arabe. Thèmes : absurde, mort, société. Registre neutre, distancié." },
+          { terme: "Poèmes de Rimbaud", def: "Ex : 'Le Dormeur du val' (1870). Sonnet anti-guerre. Ironie finale : le soldat est mort, pas endormi." },
+        ],
+      },
+      {
+        titre: "Compréhension de texte",
+        contenu: [
+          { terme: "Thème", def: "Sujet principal du texte. À identifier dès la première lecture. Ex : la guerre, l'amitié, la nature." },
+          { terme: "Registre de langue", def: "Soutenu (littéraire, solennel), courant (standard), familier (oral, relâché). Repérable au vocabulaire et à la syntaxe." },
+          { terme: "Registre littéraire", def: "Lyrique (émotions), épique (héroïsme), tragique (fatalité), comique (humour), fantastique (surnaturel), pathétique (pitié)." },
+          { terme: "Narrateur", def: "Qui raconte ? 1ère personne = narrateur interne (je). 3e personne = narrateur externe ou omniscient. Influence le point de vue." },
+          { terme: "Point de vue (focalisation)", def: "Zéro = narrateur omniscient (sait tout). Interne = voit par les yeux d'un perso. Externe = observe sans accès aux pensées." },
+          { terme: "Implicite", def: "Ce qui est sous-entendu, non dit directement. Il faut déduire à partir du contexte, du ton, des indices dans le texte." },
+          { terme: "Analyser un personnage", def: "Qui est-il ? (statut, âge, relations). Comment agit-il ? Pourquoi ? Quelles sont ses valeurs, ses conflits intérieurs ?" },
+          { terme: "Interpréter", def: "Aller au-delà du sens littéral. Dégager le sens symbolique, la portée du texte, l'intention de l'auteur." },
+          { terme: "Champ lexical", def: "Ensemble de mots liés à un même thème dans un texte. Ex : champ lexical de la mort : cercueil, deuil, funèbre, tombeau." },
+          { terme: "Tonalité", def: "Atmosphère dominante du texte : mélancolique, ironique, dramatique, comique, poétique. Créée par le vocabulaire et les figures." },
+          { terme: "Méthode répondre à une question", def: "1. Citer le texte (guillemets + ligne). 2. Expliquer en tes propres mots. 3. Interpréter : effet produit, intention de l'auteur." },
+        ],
+      },
+      {
+        titre: "Nature et fonction des mots",
+        contenu: [
+          { terme: "Nature vs Fonction", def: "La nature (classe) ne change pas : nom, verbe, adjectif... La fonction dépend du rôle dans la phrase : sujet, COD, attribut..." },
+          { terme: "Nom", def: "Commun (une ville) ou propre (Paris). Noyau du groupe nominal. Peut être sujet, COD, COI, CC, attribut." },
+          { terme: "Déterminant", def: "Accompagne le nom. Articles (le/la/un/des), possessifs (mon/ton), démonstratifs (ce/cette), indéfinis (quelques), numéraux (deux)." },
+          { terme: "Adjectif qualificatif", def: "Qualifie le nom. Épithète (collé au nom), attribut (via verbe d'état), apposé (séparé par virgule). S'accorde en genre et nombre." },
+          { terme: "Pronom", def: "Remplace un nom. Personnel (je/il), relatif (qui/que), démonstratif (celui-ci), possessif (le mien), interrogatif (qui ?)." },
+          { terme: "Adverbe", def: "Modifie un verbe, adjectif ou autre adverbe. Invariable. Ex : très, souvent, hier, ici, pourtant, vraiment." },
+          { terme: "Préposition", def: "Introduit un complément. Ex : à, de, par, pour, avec, sans, en, sur, sous." },
+          { terme: "Conjonction de coordination", def: "Relie deux éléments de même nature. Moyen mnémo MOEDONIC : Mais, Ou, Et, Donc, Or, Ni, Car." },
+          { terme: "Conjonction de subordination", def: "Introduit une proposition subordonnée. Ex : que, si, lorsque, bien que, parce que, quand, comme, puisque." },
+          { terme: "Proposition subordonnée relative", def: "Introduite par qui, que, dont, où. Caractérise un nom antécédent. Ex : Le livre que je lis est passionnant." },
+          { terme: "Proposition subordonnée conjonctive", def: "Introduite par que. Complète un verbe principal. Ex : Je pense qu'il a raison." },
+          { terme: "Proposition subordonnée circonstancielle", def: "Exprime une circonstance (temps, cause, but...). Ex : Parce qu'il pleut, je reste. Quand tu veux, viens." },
+        ],
+      },
+      {
+        titre: "Orthographe",
+        contenu: [
+          { terme: "Accord sujet-verbe", def: "Le verbe s'accorde avec son sujet. Attention aux sujets inversés ou éloignés. Ex : Les enfants jouent. Jouent-ils ?" },
+          { terme: "Accord dans le GN", def: "Déterminant + nom + adjectif s'accordent en genre et nombre. Ex : de belles grandes maisons blanches (fém. pluriel)." },
+          { terme: "Accord du participe passé", def: "Avec être : accord avec le sujet. Avec avoir : accord avec le COD si placé AVANT. Ex : La lettre que j'ai écrite." },
+          { terme: "Homophone a / à", def: "a = verbe avoir (remplaçable par avait). à = préposition. Ex : Il a faim. / Il va à Paris." },
+          { terme: "Homophone on / ont", def: "on = pronom sujet (remplaçable par il). ont = avoir 3e pers. pluriel (remplaçable par avaient). Ex : On mange. / Ils ont faim." },
+          { terme: "Homophone son / sont", def: "son = déterminant possessif (remplaçable par mon). sont = verbe être (remplaçable par étaient). Ex : son chien / ils sont là." },
+          { terme: "Homophone ces / ses / c'est / s'est", def: "ces = démonstratif pluriel. ses = possessif pluriel. c'est = présentatif. s'est = se + être. Ex : c'est beau / il s'est levé." },
+          { terme: "Homophone ou / où", def: "ou = conjonction (l'un ou l'autre). où = lieu ou relatif (là où je suis). Astuce : remplacer ou par ou bien." },
+          { terme: "Infinitif ou participe -é ?", def: "Si on peut remplacer par vendre (infinitif) : écrire -er. Si on peut remplacer par vendu (pp) : écrire -é. Ex : Il faut manger / Il a mangé." },
+          { terme: "Ponctuation", def: "Point : fin de phrase. Virgule : séparation. Deux-points : annonce. Guillemets : discours direct. Point-virgule : pause forte entre deux idées liées." },
+          { terme: "Majuscules", def: "Début de phrase, noms propres (personnes, villes, pays), titres d'oeuvres. Jamais après une virgule." },
+        ],
+      },
+      {
+        titre: "Valeurs des temps",
+        contenu: [
+          { terme: "Présent : valeurs", def: "Énonciation (maintenant). Vérité générale (l'eau bout à 100°C). Narration (rend le passé vivant). Historique (En 1789, la Bastille tombe)." },
+          { terme: "Imparfait : valeurs", def: "Description d'un cadre ou état passé. Habitude répétée. Action de fond quand une autre survient. Ex : Il pleuvait. Soudain la porte s'ouvrit." },
+          { terme: "Passé simple : valeurs", def: "Action ponctuelle, datée, terminée dans un récit littéraire. Rompt avec le fond imparfait. Ex : Il attendait quand elle arriva." },
+          { terme: "Passé composé : valeurs", def: "Action passée et terminée, résultat encore présent. Utilisé à l'oral et dans les écrits modernes à la place du passé simple." },
+          { terme: "Plus-que-parfait : valeurs", def: "Action antérieure à une autre action passée. Ex : Il avait rangé sa chambre avant qu'elle arrive." },
+          { terme: "Futur simple : valeurs", def: "Action à venir (certaine). Ordre atténué : Tu feras la vaisselle. Vérité générale future. Ex : Demain il fera beau." },
+          { terme: "Conditionnel : valeurs", def: "Hypothèse (si + imparfait). Politesse : je voudrais. Fait non confirmé (presse). Rêve ou souhait : j'aimerais voyager." },
+          { terme: "Subjonctif : valeurs", def: "Doute, volonté, sentiment, nécessité. Après que + verbe d'émotion. Ex : Je veux qu'il vienne. Bien qu'il soit tard." },
+          { terme: "Imparfait vs Passé simple", def: "Imparfait = arrière-plan, durée, habitude. Passé simple = événement qui fait avancer le récit. Souvent utilisés ensemble dans un même texte narratif." },
+        ],
+      },
+      {
+        titre: "Autobiographie & genres étudiés",
+        contenu: [
+          { terme: "Autobiographie", def: "Récit rétrospectif en prose qu'une personne réelle fait de sa propre existence. Pacte autobiographique : auteur = narrateur = personnage.", niveau: 1 },
+          { terme: "6 critères du texte autobio", def: "1. Récit rétrospectif. 2. Prose. 3. Personne réelle. 4. Sujet = sa propre vie. 5. Auteur = narrateur = personnage. 6. Point de vue interne dominant.", niveau: 1 },
+          { terme: "Enjeux de l'autobiographie", def: "Évoquer des souvenirs du passé. Témoigner d'expériences traumatiques ou fondatrices. Reconstruire son identité. Réenchanter la vie.", niveau: 2 },
+          { terme: "Le lyrisme", def: "Qualité musicale et émotionnelle d'un poème. Expression des sentiments personnels, de la subjectivité. Vocabulaire des émotions, exclamations, 1ère personne.", niveau: 1 },
+          { terme: "Sonnet", def: "Forme fixe : 2 quatrains + 2 tercets = 14 vers. Classique chez Ronsard, Baudelaire. Chute souvent dans le dernier tercet.", niveau: 2 },
+          { terme: "Vocaloire poétique", def: "Types de vers (alexandrin=12, décasyllabe=10, octosyllabe=8). Types de strophes (distique, tercet, quatrain). Types de rimes (plates AABB, croisées ABAB, embrassées ABBA).", niveau: 1 },
+          { terme: "Enjambement / rejet / contre-rejet", def: "Enjambement : la phrase déborde sur le vers suivant. Rejet : début de phrase reporté au vers suivant. Contre-rejet : fin de phrase avancée en fin de vers précédent.", niveau: 2 },
+          { terme: "Assonance / allitération", def: "Assonance : répétition d'un son vocalique. Ex : 'les sanglots longs des violons'. Allitération : répétition d'un son consonantique. Ex : 'Pour qui sont ces serpents…'", niveau: 2 },
+          { terme: "Vocabulaire théâtre", def: "Réplique, tirade, monologue, aparté, didascalie, acte, scène, coup de théâtre, dénouement. Genres : comédie, tragédie, tragi-comédie, drame.", niveau: 2 },
+        ],
+      },
+      {
+        titre: "Lexique & construction des mots",
+        contenu: [
+          { terme: "Décomposer un mot", def: "Préfixe (avant le radical, modifie le sens) + Radical (base, sens principal) + Suffixe (après le radical, change la classe). Ex : in-destruct-ible.", niveau: 1 },
+          { terme: "Préfixe", def: "Placé avant le radical. Modifie le sens. Ex : in/im/il/ir = négation (impossible). re/ré = répétition (refaire). pré = avant (prévoir). dé = suppression (défaire).", niveau: 2 },
+          { terme: "Suffixe", def: "Placé après le radical. Souvent change la classe du mot. Ex : -tion (nom), -eur (nom d'agent), -ment (adverbe), -able (adjectif), -ifier (verbe).", niveau: 2 },
+          { terme: "Famille de mots", def: "Mots partageant le même radical. Ex : porter, porteur, portail, transport, exportation, rapport. Aide à comprendre un mot inconnu.", niveau: 1 },
+          { terme: "Synonymes / antonymes", def: "Synonyme : même sens (beau = joli). Antonyme : sens contraire (beau ≠ laid). Attention : un synonyme n'est jamais parfaitement identique (registre, nuance).", niveau: 2 },
+          { terme: "Homonymes", def: "Mots qui se prononcent ou s'écrivent pareil mais ont un sens différent. Ex : verre/vers/vert/ver. Vague (adjectif) / vague (nom).", niveau: 3 },
+          { terme: "Sens propre / sens figuré", def: "Sens propre : sens concret, premier. Sens figuré : sens imagé, métaphorique. Ex : 'il a le cœur de pierre' (sens figuré = il est insensible).", niveau: 1 },
+          { terme: "Champ lexical", def: "Ensemble des mots d'un texte qui se rapportent à un même thème. Ex : champ lexical de la guerre → bataille, sang, fusil, ennemi, tranchée.", niveau: 1 },
+          { terme: "Registres de langue", def: "Familier (à l'oral, avec amis : 'c'est ouf'). Courant (standard : 'c'est incroyable'). Soutenu (littéraire : 'voilà qui est remarquable').", niveau: 1 },
+        ],
+      },
+      {
+        titre: "Types & formes de phrases",
+        contenu: [
+          { terme: "Types de phrases", def: "Déclarative (affirmation, point). Interrogative (question, ?). Exclamative (émotion, !). Injonctive (ordre/conseil, impératif, !).", niveau: 1 },
+          { terme: "Formes de phrases", def: "Affirmative : sujet + verbe. Négative : ne…pas, ne…plus, ne…jamais, ne…rien, ne…guère. La forme est indépendante du type.", niveau: 1 },
+          { terme: "Phrase simple / complexe", def: "Simple : une seule proposition (une seule conjugaison). Complexe : plusieurs propositions liées par juxtaposition, coordination ou subordination.", niveau: 1 },
+          { terme: "Phrase nominale", def: "Phrase sans verbe conjugué. Souvent dans les titres, listes, descriptions rapides. Ex : 'Silence !' / 'Tempête sur la mer.'", niveau: 2 },
+          { terme: "Proposition indépendante", def: "Proposition qui ne dépend d'aucune autre et dont aucune autre ne dépend. Peut être juxtaposée (;) ou coordonnée (mais, et, car...).", niveau: 2 },
+          { terme: "Proposition principale", def: "Proposition dont dépend une ou plusieurs subordonnées. Elle a un sens complet et pourrait exister seule.", niveau: 1 },
+          { terme: "Proposition subordonnée relative", def: "Introduite par un pronom relatif (qui, que, dont, où). Caractérise le nom antécédent. Ex : 'Le livre que je lis est passionnant.'", niveau: 1 },
+          { terme: "Proposition subordonnée conjonctive", def: "Introduite par que ou une loc. conjonctive. Peut être complétive (complète le verbe) ou circonstancielle (exprime une circonstance).", niveau: 1 },
+          { terme: "Liens logiques", def: "Cause : parce que, car, puisque. Conséquence : donc, si bien que. But : pour que, afin que. Opposition : mais, cependant, bien que. Condition : si, à condition que.", niveau: 1 },
+          { terme: "Rythme de la phrase", def: "Phrases courtes : effet haché, dramatique, urgent. Phrases longues : effet ample, descriptif, enveloppant. Le rythme contribue au registre et à l'effet produit.", niveau: 2 },
+        ],
+      },
+      {
+        titre: "Discours direct & indirect",
+        contenu: [
+          { terme: "Discours direct", def: "Les paroles sont citées telles quelles. Guillemets + tiret de dialogue. Verbe introducteur : dit, répond, crie, murmure... Temps utilisés comme dans la réalité.", niveau: 1 },
+          { terme: "Discours indirect", def: "Les paroles sont rapportées et intégrées à la phrase. Verbe introducteur + que. Transformations obligatoires des temps, pronoms, indicateurs de temps/lieu.", niveau: 1 },
+          { terme: "Transformations pronoms", def: "Je → il/elle. Tu → il/elle ou je (selon le contexte). Nous → ils/elles. Mes → ses. Notre → leur.", niveau: 1, ex: "Il dit : 'Je suis fatigué.' → Il dit qu'il est fatigué." },
+          { terme: "Concordance des temps", def: "Si le verbe introducteur est au PASSÉ, les temps changent. Présent → imparfait. Passé composé → plus-que-parfait. Futur → conditionnel. Impératif → de + infinitif.", niveau: 1, ex: "Il dit : 'Je viendrai.' → Il a dit qu'il viendrait. | 'Viens !' → Il lui a demandé de venir." },
+          { terme: "Indicateurs de temps/lieu", def: "Maintenant → alors / à ce moment-là. Aujourd'hui → ce jour-là. Demain → le lendemain. Hier → la veille. Ici → là.", niveau: 2 },
+          { terme: "Modes et valeurs", def: "Indicatif = le réel (ce qui est). Subjonctif = le doute/la volonté. Conditionnel = l'hypothèse. Impératif = l'ordre. Infinitif = verbe non conjugué.", niveau: 1 },
+        ],
+      },
+      {
+        titre: "Rédaction — sujet d'imagination",
+        contenu: [
+          { terme: "C'est quoi ?", def: "Sujet toujours en rapport avec le texte donné au questionnaire. Il s'agit d'une lettre ou d'un journal intime, d'un récit, d'un texte descriptif ou argumentatif.", niveau: 1 },
+          { terme: "Récit (discours indirect)", def: "Temps employés : plus-que-parfait (antériorité) → imparfait (arrière-plan) / passé simple (actions) → conditionnel présent (futur dans le passé).", niveau: 1 },
+          { terme: "Récit (discours direct)", def: "Temps employés : passé composé → présent → futur simple. Correspond à la langue orale et moderne.", niveau: 1 },
+          { terme: "Lettre / journal intime", def: "Formule d'appel (Cher journal, Chère Marie...). Corps : récit à la 1ère personne, émotions exprimées. Formule de clôture. Date et lieu en haut.", niveau: 2 },
+          { terme: "Critères de réussite", def: "Respecter le genre demandé. Cohérence des temps. Vocabulaire riche. Figures de style. Ponctuation correcte. Paragraphes. Introduction et conclusion.", niveau: 1 },
+        ],
+      },
+      {
+        titre: "Rédaction — sujet de réflexion",
+        contenu: [
+          { terme: "C'est quoi ?", def: "Texte argumentatif : défendre un point de vue sur une question. Il faut connaître par coeur le modèle de plan fourni en l'adaptant au sujet.", niveau: 1 },
+          { terme: "Structure du plan", def: "Introduction (accroche + présentation + thèse). Développement : 2-3 parties avec arguments + exemples. Conclusion (bilan + ouverture).", niveau: 1 },
+          { terme: "Introduction rédigée", def: "1. Accroche (citation, question, fait). 2. Présentation du sujet/contexte. 3. Problématique. 4. Annonce du plan.", niveau: 1 },
+          { terme: "Argument + exemple", def: "Chaque argument doit être illustré d'un exemple précis (texte lu, œuvre, fait réel, expérience personnelle). Sans exemple, l'argument est incomplet.", niveau: 1 },
+          { terme: "Conclusion rédigée", def: "1. Bilan des arguments (réponse à la problématique). 2. Ouverture vers une question plus large.", niveau: 1 },
+          { terme: "Connecteurs logiques", def: "D'abord / Ensuite / Enfin. En effet / Car / Ainsi. Cependant / Or / Mais. Certes… mais (concession). En conclusion / Pour conclure.", niveau: 1 },
+        ],
+      },
+    ],
+    quiz: [
+      { q: "'Il pleut des cordes' est une :", r: ["Comparaison", "Métaphore", "Hyperbole", "Personnification"], correct: 1 },
+      { q: "Un texte qui raconte une histoire est de type :", r: ["Argumentatif", "Narratif", "Descriptif", "Injonctif"], correct: 1 },
+      { q: "La comparaison utilise toujours :", r: ["Une métaphore", "Un outil comparatif", "Un adverbe", "Une antithèse"], correct: 1 },
+      { q: "'Je t'ai dit mille fois de ranger !' est une :", r: ["Comparaison", "Métaphore", "Hyperbole", "Personnification"], correct: 2 },
+      { q: "Dire 'il nous a quittés' pour 'il est mort' est un :", r: ["Euphémisme", "Ironie", "Anaphore", "Antithèse"], correct: 0 },
+      { q: "Le subjonctif s'utilise après :", r: ["Je pense que", "Il faut que", "Je sais que", "Il dit que"], correct: 1 },
+      { q: "Dans 'Le vent hurle', quelle figure reconnaît-on ?", r: ["Hyperbole", "Comparaison", "Personnification", "Métaphore"], correct: 2 },
+      { q: "Dans 'Je lis un livre', 'un livre' est :", r: ["Sujet", "COD", "COI", "Attribut"], correct: 1 },
+      { q: "'Cette obscure clarté' est un :", r: ["Euphémisme", "Oxymore", "Anaphore", "Alexandrin"], correct: 1 },
+      { q: "Un sonnet comporte combien de vers ?", r: ["10", "12", "14", "16"], correct: 2 },
+      { q: "Un alexandrin est un vers de :", r: ["8 syllabes", "10 syllabes", "12 syllabes", "14 syllabes"], correct: 2 },
+      { q: "Les rimes ABAB sont des rimes :", r: ["Plates", "Croisées", "Embrassées", "Libres"], correct: 1 },
+      { q: "Le passé simple est principalement utilisé :", r: ["À l'oral", "Dans les récits littéraires", "Au futur", "Dans les recettes"], correct: 1 },
+      { q: "Avec l'auxiliaire 'être', le participe passé s'accorde avec :", r: ["Le COD", "Le sujet", "L'auxiliaire", "Rien"], correct: 1 },
+      { q: "Le plan dialectique suit l'ordre :", r: ["Thèse → Exemples → Conclusion", "Thèse → Antithèse → Synthèse", "Intro → Arguments → Fin", "Cause → Effet → Bilan"], correct: 1 },
+      { q: "La concession commence souvent par :", r: ["Donc", "Car", "Certes… mais", "Puisque"], correct: 2 },
+      { q: "'Il mange à midi' : 'à midi' est un CC de :", r: ["Lieu", "Cause", "Temps", "But"], correct: 2 },
+      { q: "'Il travaille pour réussir' : 'pour réussir' est un CC de :", r: ["Cause", "But", "Conséquence", "Manière"], correct: 1 },
+      { q: "'Elle pleure parce qu'elle est triste' : CC de :", r: ["But", "Temps", "Cause", "Concession"], correct: 2 },
+      { q: "'Il court doucement' : 'doucement' est un CC de :", r: ["Lieu", "Temps", "Cause", "Manière"], correct: 3 },
+      { q: "'Bien qu'il soit fatigué, il continue' : CC de :", r: ["Cause", "Condition", "Concession", "But"], correct: 2 },
+      { q: "Un CC est :", r: ["Impossible à supprimer", "Déplaçable et supprimable", "Toujours en début de phrase", "Un verbe conjugué"], correct: 1 },
+      { q: "Le mot-clé 'afin que' introduit un CC de :", r: ["Cause", "Temps", "But", "Manière"], correct: 2 },
+      { q: "'S'il fait beau, on sort' : CC de :", r: ["Cause", "Concession", "Condition", "But"], correct: 2 },
+      { q: "Dans 'Il faut manger pour vivre, non vivre pour manger', c'est un :", r: ["Oxymore", "Chiasme", "Anaphore", "Gradation"], correct: 1 },
+      { q: "Antigone d'Anouilh a été écrite en :", r: ["1939", "1942", "1944", "1946"], correct: 2 },
+      { q: "Le discours indirect transforme :", r: ["Les guillemets", "Les temps et les pronoms", "Seulement les noms", "Rien"], correct: 1 },
+      { q: "Un COI est introduit par :", r: ["Aucune préposition", "À ou de", "Un article", "Un adverbe"], correct: 1 },
+      { q: "Le narrateur omniscient correspond à une focalisation :", r: ["Interne", "Externe", "Zéro", "Neutre"], correct: 2 },
+      { q: "Le champ lexical désigne :", r: ["Une figure de style", "Des mots liés à un même thème", "Un type de rime", "Un registre de langue"], correct: 1 },
+      { q: "'Mais' est une conjonction de :", r: ["Subordination", "Coordination", "Juxtaposition", "Corrélation"], correct: 1 },
+      { q: "'Il a' → le 'a' peut être remplacé par :", r: ["à", "avait", "est", "était"], correct: 1 },
+      { q: "L'imparfait exprime principalement :", r: ["Une action ponctuelle du passé", "Un arrière-plan, une habitude", "Le futur hypothétique", "Une vérité générale"], correct: 1 },
+      { q: "Dans 'Je lis le livre que j'ai acheté', le participe 'acheté' s'accorde avec :", r: ["Je", "livre (COD avant)", "acheté", "Rien"], correct: 1 },
+      { q: "Le registre lyrique exprime :", r: ["L'héroïsme", "Les émotions personnelles", "L'humour", "Le surnaturel"], correct: 1 },
+    ],
+  },
+
+  maths: {
+    icon: "📐",
+    color: "#b39ddb",
+    fiches: [
+      {
+        titre: "⭐ Ce qui tombe le plus — Maths",
+        contenu: [
+          { terme: "Pythagore — quasi systématique", def: "Présent dans presque toutes les annales. Calcul d'une longueur manquante dans un triangle rectangle, ou réciproque pour démontrer qu'un angle est droit.", niveau: 1, ex: "2024 : calculer la hauteur d'un triangle. 2023 : vérifier qu'un triangle est rectangle. 2022 : trouver la diagonale d'un rectangle. → Triplets (3,4,5) et (5,12,13) à connaître par cœur." },
+          { terme: "Thalès — très fréquent", def: "Souvent en alternance avec Pythagore. Proportionnalité dans le triangle, calcul d'une longueur, ou réciproque pour démontrer un parallélisme.", niveau: 1, ex: "Schéma type : triangle avec une droite parallèle à un côté. → AD/AB = AE/AC = DE/BC. Toujours écrire l'égalité des rapports avant de calculer." },
+          { terme: "Probabilités — classique", def: "Sujet classique depuis 20 ans. Calcul de probabilité simple, tableau à double entrée, ou arbre. Parfois couplé avec statistiques.", niveau: 1, ex: "Sac avec 3 boules rouges et 5 bleues : P(rouge) = 3/8. → La clé : identifier le nombre de cas favorables et le nombre total de cas possibles." },
+          { terme: "Calcul littéral — développer/factoriser", def: "Présent tous les ans. Développer avec les identités remarquables, factoriser en mettant en facteur commun.", niveau: 1, ex: "Développer (x+3)² = x²+6x+9. Factoriser 4x²−16 = 4(x²−4) = 4(x+2)(x−2). → Reconnaître a²−b² = (a+b)(a−b) est souvent la clé." },
+          { terme: "Équation du 1er degré — systématique", def: "Au moins une équation à résoudre dans chaque sujet. Parfois mise en équation d'un problème (trouver une valeur inconnue).", niveau: 1, ex: "Problème : un rectangle a un périmètre de 36 cm, sa longueur est 3 fois sa largeur. Quelle est sa largeur ? → 2(3x+x)=36 → 8x=36 → x=4,5 cm." },
+          { terme: "Statistiques — lecture et calculs", def: "Tableau de données, calcul de moyenne pondérée, médiane, étendue. Parfois diagramme à lire ou à construire.", niveau: 1, ex: "Moyenne pondérée : notes 12(×3), 15(×2), 8(×1) → (36+30+8)/6 = 74/6 ≈ 12,3. → Ne pas oublier de diviser par la somme des effectifs, pas par le nombre de notes." },
+          { terme: "Géométrie dans l'espace — volumes", def: "Calcul de volume (cylindre, cône, sphère, pavé) souvent dans un contexte concret (piscine, boîte, bouteille).", niveau: 2, ex: "Cylindre rayon 3cm, hauteur 10cm : V = π×9×10 ≈ 282,7 cm³. → Toujours vérifier les unités (cm³, L, m³) et convertir si nécessaire." },
+          { terme: "Trigonométrie — de plus en plus fréquente", def: "sin, cos, tan dans le triangle rectangle. Souvent pour trouver un angle ou une longueur. Moins fréquent que Pythagore mais en hausse depuis 2020.", niveau: 2, ex: "Trouver l'angle A : tan(A) = opposé/adjacent = 4/3 → A = arctan(4/3) ≈ 53°. → Calculatrice indispensable pour cette partie." },
+          { terme: "Transformations géométriques", def: "Absent 2 ans puis réapparaît. Symétrie axiale ou centrale, translation, homothétie. Souvent en sous-question d'un exercice de géométrie.", niveau: 2, ex: "Construire le symétrique de A par rapport au point O : O est le milieu de [AA']. → Tracer le segment AA', mesurer OA, reporter la même distance de l'autre côté." },
+        ],
+      },
+      {
+        titre: "Nombres & calculs",
+        contenu: [
+          { terme: "Priorités opératoires", def: "1. Parenthèses. 2. Puissances/racines. 3. × et ÷. 4. + et −. De gauche à droite.", niveau: 1, ex: "7 + 3 × 4 = 7 + 12 = 19 (pas 40 !)" },
+          { terme: "Puissances", def: "aⁿ = a × a × … × a (n fois). a⁰ = 1. a⁻ⁿ = 1/aⁿ.", niveau: 2, ex: "2³ = 8 | 2⁻³ = 1/8 | 10⁰ = 1 | 10² = 100" },
+          { terme: "Racine carrée", def: "√a est le nombre positif dont le carré vaut a. √a × √b = √(ab).", niveau: 1, ex: "√144 = 12 | √25 = 5 | √2 × √8 = √16 = 4" },
+          { terme: "Fractions", def: "a/b × c/d = ac/bd. a/b ÷ c/d = a/b × d/c. Addition : même dénominateur obligatoire." },
+          { terme: "Notation scientifique", def: "a × 10ⁿ avec 1 ≤ a < 10. Ex : 0,000045 = 4,5 × 10⁻⁵." },
+          { terme: "Pourcentages", def: "Taux t% de a = a × t/100. Augmentation de t% : × (1 + t/100). Réduction : × (1 − t/100).", niveau: 1, ex: "20% de 350 = 350×0,2 = 70 | Réduction de 15% : ×0,85" },
+          { terme: "Valeur absolue", def: "|a| = a si a ≥ 0, −a si a < 0. Distance entre a et 0 sur la droite des réels." },
+        ],
+      },
+      {
+        titre: "Algèbre & équations",
+        contenu: [
+          { terme: "Développer", def: "k(a+b) = ka+kb. (a+b)² = a²+2ab+b². (a−b)² = a²−2ab+b². (a+b)(a−b) = a²−b².", niveau: 1, ex: "3(x+2) = 3x+6 | (x+3)² = x²+6x+9 | (x+4)(x−4) = x²−16" },
+          { terme: "Factoriser", def: "Trouver un facteur commun. Identités remarquables à l'envers.", niveau: 1, ex: "4x+8 = 4(x+2) | x²−9 = (x+3)(x−3) | x²+6x+9 = (x+3)²" },
+          { terme: "Équation du 1er degré", def: "ax + b = 0 → x = −b/a. Isoler l'inconnue en faisant les mêmes opérations des deux côtés.", niveau: 1, ex: "3x−7 = 8 → 3x = 15 → x = 5. Vérif : 3×5−7 = 8 ✓" },
+          { terme: "Équation du 2nd degré", def: "ax² + bx + c = 0. Discriminant Δ = b² − 4ac. Si Δ > 0 : deux solutions x = (−b ± √Δ) / 2a.", niveau: 2, ex: "x²−5x+6=0 → Δ=25−24=1 → x=(5±1)/2 → x=3 ou x=2" },
+          { terme: "Inéquation", def: "Comme une équation mais avec <, >, ≤, ≥. Attention : multiplier/diviser par un négatif → inverser le sens." },
+          { terme: "Système 2×2", def: "Substitution ou combinaison. Ex : résoudre { 2x + y = 5 et x − y = 1 } → addition → 3x = 6 → x = 2." },
+          { terme: "Identités remarquables", def: "(a+b)² = a²+2ab+b² | (a−b)² = a²−2ab+b² | (a+b)(a−b) = a²−b². À mémoriser absolument." },
+        ],
+      },
+      {
+        titre: "Fonctions",
+        contenu: [
+          { terme: "Fonction linéaire", def: "f(x) = ax. Droite passant par l'origine. a = coefficient directeur (pente)." },
+          { terme: "Fonction affine", def: "f(x) = ax + b. Droite quelconque. a = pente, b = ordonnée à l'origine." },
+          { terme: "Fonction carré", def: "f(x) = x². Parabole. Minimum en 0. Symétrique par rapport à l'axe des ordonnées." },
+          { terme: "Sens de variation", def: "Croissante : quand x augmente, f(x) augmente. Décroissante : quand x augmente, f(x) diminue." },
+          { terme: "Tableau de valeurs", def: "Calculer f(x) pour plusieurs valeurs de x pour tracer la courbe représentative." },
+          { terme: "Lecture graphique", def: "Lire les images (y = f(x)) et antécédents (x tel que f(x) = k) sur un graphique." },
+          { terme: "Taux de variation", def: "(f(b) − f(a)) / (b − a). Donne la pente moyenne entre deux points." },
+        ],
+      },
+      {
+        titre: "Géométrie plane",
+        contenu: [
+          { terme: "Théorème de Pythagore", def: "Dans un triangle rectangle : c² = a² + b² (c = hypoténuse). Réciproque : si c² = a² + b² alors angle droit.", niveau: 1, ex: "Triangle avec a=3, b=4 → c² = 9+16 = 25 → c = 5" },
+          { terme: "Trigonométrie", def: "sin(Â) = opposé/hypoténuse. cos(Â) = adjacent/hypoténuse. tan(Â) = opposé/adjacent. SOHCAHTOA.", niveau: 1, ex: "Angle 30° : sin(30°)=0,5 | cos(30°)≈0,87 | tan(45°)=1" },
+          { terme: "Théorème de Thalès", def: "Si (DE) ∥ (BC) dans triangle ABC : AD/AB = AE/AC = DE/BC.", niveau: 1, ex: "AD=3, AB=6, DE=4 → BC = DE×AB/AD = 4×6/3 = 8" },
+          { terme: "Réciproque de Thalès", def: "Si AD/AB = AE/AC alors (DE) ∥ (BC). Permet de démontrer un parallélisme." },
+          { terme: "Aires — formules", def: "Triangle : base × hauteur / 2. Carré : c². Rectangle : L × l. Disque : π × r². Trapèze : (B+b) × h / 2.", niveau: 1, ex: "Disque r=5 : A = π×25 ≈ 78,5 cm² | Triangle b=6, h=4 : A = 12 cm²" },
+          { terme: "Périmètres", def: "Carré : 4c. Rectangle : 2(L+l). Cercle (circonférence) : 2πr." },
+          { terme: "Angles", def: "Somme dans un triangle = 180°. Angle plat = 180°. Angles alternes-internes (droites parallèles) = égaux." },
+          { terme: "Médiatrice", def: "Droite perpendiculaire passant par le milieu d'un segment. Tout point de la médiatrice est équidistant des deux extrémités." },
+        ],
+      },
+      {
+        titre: "Géométrie dans l'espace",
+        contenu: [
+          { terme: "Cube", def: "Volume = c³. Aire totale = 6c²." },
+          { terme: "Pavé droit", def: "Volume = L × l × h. Aire totale = 2(Ll + Lh + lh)." },
+          { terme: "Cylindre", def: "Volume = π × r² × h. Aire latérale = 2πrh." },
+          { terme: "Cône", def: "Volume = (1/3) × π × r² × h." },
+          { terme: "Sphère", def: "Volume = (4/3) × π × r³. Aire = 4πr²." },
+          { terme: "Pyramide", def: "Volume = (1/3) × Aire de la base × hauteur." },
+          { terme: "Droites dans l'espace", def: "Droites coplanaires (dans un même plan) ou non-coplanaires. Parallèles, sécantes ou gauches." },
+        ],
+      },
+      {
+        titre: "Statistiques & probabilités",
+        contenu: [
+          { terme: "Moyenne", def: "Somme des valeurs ÷ nombre de valeurs. Pondérée : (Σ xi × ni) / (Σ ni)." },
+          { terme: "Médiane", def: "Valeur centrale quand les données sont rangées par ordre. 50% en dessous, 50% au-dessus." },
+          { terme: "Étendue", def: "Valeur max − valeur min. Mesure la dispersion." },
+          { terme: "Quartiles Q1, Q3", def: "Q1 : 25% en dessous. Q3 : 75% en dessous. Écart interquartile = Q3 − Q1." },
+          { terme: "Probabilité", def: "P(A) = nombre de cas favorables / nombre de cas possibles. 0 ≤ P ≤ 1." },
+          { terme: "Événements", def: "Contraire de A : P(Ā) = 1 − P(A). A et B incompatibles : P(A ∪ B) = P(A) + P(B)." },
+          { terme: "Arbre de probabilités", def: "Outil pour les expériences composées. On multiplie les probabilités sur une branche, on additionne les branches." },
+        ],
+      },
+      {
+        titre: "Nombres relatifs",
+        contenu: [
+          { terme: "Nombre relatif", def: "Nombre avec un signe + ou -. Positifs : à droite de 0. Négatifs : à gauche de 0 sur la droite des nombres." },
+          { terme: "Valeur absolue", def: "|a| = distance de a à 0. Toujours positive. |-5| = 5. |3| = 3. |-12| = 12." },
+          { terme: "Addition même signe", def: "On additionne les valeurs absolues et on garde le signe. Ex : (-3) + (-5) = -8. (+4) + (+6) = +10." },
+          { terme: "Addition signes différents", def: "On soustrait les valeurs absolues, on garde le signe du plus grand. Ex : (-7) + (+3) = -4. (+8) + (-5) = +3." },
+          { terme: "Soustraction", def: "Soustraire = ajouter l'opposé. a - b = a + (-b). Ex : 5 - (-3) = 5 + 3 = 8. (-4) - 2 = -4 + (-2) = -6." },
+          { terme: "Multiplication / Division", def: "Mêmes signes : résultat positif. Signes différents : résultat négatif. (-3) x (-4) = +12. (-6) x (+2) = -12." },
+          { terme: "Règle des signes (résumé)", def: "+ x + = + | - x - = + | + x - = - | - x + = -. Même règle pour la division." },
+          { terme: "Comparaison", def: "Un nombre positif est toujours > un nombre négatif. Parmi les négatifs : -1 > -10. On compare les positions sur la droite." },
+          { terme: "Calcul dans Z", def: "Ex : (-3)² = (-3) x (-3) = 9 (positif). -3² = -(3x3) = -9 (attention aux parenthèses !). Différence cruciale." },
+        ],
+      },
+      {
+        titre: "Transformations géométriques",
+        contenu: [
+          { terme: "Symétrie axiale", def: "Réflexion par rapport à un axe (droite). L'image est à la même distance de l'axe, de l'autre côté. Conservation des longueurs et angles." },
+          { terme: "Construire sym. axiale", def: "Tracer la perpendiculaire à l'axe depuis chaque point. Reporter la même distance de l'autre côté. Relier les images." },
+          { terme: "Symétrie centrale", def: "Rotation de 180° autour d'un centre O. M' est l'image de M si O est le milieu de [MM']. Conservation des longueurs et angles." },
+          { terme: "Construire sym. centrale", def: "O est le milieu de [MM']. Donc M' = 2xO - M. Construire avec le compas ou en traçant les diagonales." },
+          { terme: "Translation", def: "Déplacement selon un vecteur. Chaque point est décalé de la même façon (même direction, même sens, même longueur). Conservation de la forme." },
+          { terme: "Rotation", def: "Déplacement autour d'un centre, d'un angle donné (ex: 90°, 180°). Centre, angle et sens (horaire ou anti-horaire) à préciser." },
+          { terme: "Homothétie", def: "Agrandissement ou réduction depuis un centre O avec un rapport k. Si k>1 : agrandissement. Si 0<k<1 : réduction. Si k<0 : aussi symétrie centrale." },
+          { terme: "Homothétie — formule", def: "OA' = k x OA. L'image A' est sur la droite (OA), à une distance k fois celle de O à A. Les figures sont semblables (mêmes angles, longueurs multipliées par |k|)." },
+          { terme: "Ce qui est conservé", def: "Toutes les transformations conservent les angles et les formes. Sym. axiale/centrale et translation conservent les longueurs. L'homothétie multiplie les longueurs par |k|." },
+        ],
+      },
+      {
+        titre: "Algorithmique & programmation",
+        contenu: [
+          { terme: "Variable", def: "Boîte mémoire qui stocke une valeur. Ex : x = 5 signifie que x contient la valeur 5. Une variable peut changer de valeur." },
+          { terme: "Affectation", def: "Donner une valeur à une variable. En Python : x = 3. En Scratch : mettre x à 3. La nouvelle valeur écrase l'ancienne." },
+          { terme: "Entrée / Sortie", def: "Entrée : saisir une valeur (input en Python, demander en Scratch). Sortie : afficher un résultat (print en Python, dire en Scratch)." },
+          { terme: "Séquence", def: "Suite d'instructions exécutées dans l'ordre, une par une. L'ordre est crucial : les étapes ne sont pas interchangeables." },
+          { terme: "Condition (si... alors...)", def: "Si une condition est vraie, on exécute un bloc. Sinon, un autre. En Python : if condition: ... else: ... En Scratch : si... alors... sinon..." },
+          { terme: "Boucle bornée", def: "Répéter un nombre fixe de fois. En Python : for i in range(n). En Scratch : répéter n fois. Utile quand on sait à l'avance combien de tours." },
+          { terme: "Boucle non bornée", def: "Répéter tant qu'une condition est vraie. En Python : while condition. En Scratch : répéter jusqu'à. S'arrête quand la condition devient fausse." },
+          { terme: "Lire un programme Scratch", def: "Lire bloc par bloc, de haut en bas. Identifier les variables, les boucles, les conditions. Simuler l'exécution étape par étape avec des valeurs tests." },
+          { terme: "Lire un programme Python", def: "Lire ligne par ligne. = est une affectation (pas une égalité maths). == est une comparaison. Indentation (décalage) = intérieur d'un bloc." },
+          { terme: "Trace d'exécution", def: "Tableau qui suit les valeurs des variables à chaque étape. Indispensable pour comprendre une boucle. Ex : i=0, x=0 | i=1, x=1 | i=2, x=3..." },
+          { terme: "Algorithme de tri / recherche", def: "Chercher le minimum dans une liste : parcourir tous les éléments et garder le plus petit en mémoire. Type de question courant au brevet." },
+        ],
+      },
+      {
+        titre: "Statistiques — fréquences & échelles",
+        contenu: [
+          { terme: "Fréquence", def: "Fréquence = effectif de la valeur / effectif total. Toujours entre 0 et 1. En pourcentage : x 100. Ex : 8 élèves sur 32 = 8/32 = 0,25 = 25%." },
+          { terme: "Tableau de fréquences", def: "Classe / Effectif / Fréquence. La somme des fréquences = 1 (ou 100%). Permet de comparer des groupes de tailles différentes." },
+          { terme: "Diagramme en barres / circulaire", def: "Barres : hauteur = effectif ou fréquence. Circulaire (camembert) : angle = fréquence x 360°. Vérifier que les angles totalisent bien 360°." },
+          { terme: "Échelle d'une carte", def: "Échelle = distance sur la carte / distance réelle. Ex : 1/25 000 signifie 1 cm = 25 000 cm = 250 m sur le terrain." },
+          { terme: "Lire une échelle", def: "Si l'échelle est 1/50 000 et la distance mesurée = 3 cm : distance réelle = 3 x 50 000 = 150 000 cm = 1,5 km." },
+          { terme: "Calculer une distance sur carte", def: "Distance carte = distance réelle / dénominateur. Ex : 2 km = 200 000 cm. Échelle 1/100 000 → sur la carte : 200 000/100 000 = 2 cm." },
+          { terme: "Effectifs cumulés", def: "Somme des effectifs jusqu'à une valeur donnée. Permet de trouver la médiane : valeur pour laquelle 50% des données sont en dessous." },
+        ],
+      },
+      {
+        titre: "⚡ Automatismes brevet",
+        contenu: [
+          { terme: "Carré — résultats immédiats", def: "1²=1 | 2²=4 | 3²=9 | 4²=16 | 5²=25 | 6²=36 | 7²=49 | 8²=64 | 9²=81 | 10²=100 | 11²=121 | 12²=144 | 13²=169 | 15²=225.", niveau: 1 },
+          { terme: "Cube — résultats immédiats", def: "1³=1 | 2³=8 | 3³=27 | 4³=64 | 5³=125. À reconnaître instantanément." },
+          { terme: "Racines carrées usuelles", def: "√1=1 | √4=2 | √9=3 | √16=4 | √25=5 | √36=6 | √49=7 | √64=8 | √81=9 | √100=10 | √121=11 | √144=12." },
+          { terme: "Fractions irréductibles courantes", def: "1/2=0,5 | 1/4=0,25 | 3/4=0,75 | 1/5=0,2 | 2/5=0,4 | 3/5=0,6 | 4/5=0,8 | 1/3≈0,333 | 2/3≈0,667." },
+          { terme: "Priorités — réflexe", def: "7 + 3 × 4 = 7 + 12 = 19 (pas 40 !). Toujours × et ÷ avant + et −. Les parenthèses passent avant tout." },
+          { terme: "Signe des produits", def: "+ × + = + | − × − = + | + × − = − | − × + = −. Même règle pour la division." },
+          { terme: "Puissances — réflexes", def: "10¹=10 | 10²=100 | 10³=1000 | 10⁻¹=0,1 | 10⁻²=0,01 | 10⁻³=0,001. a⁰=1 toujours (sauf 0⁰ indéfini)." },
+          { terme: "Multiples & divisibilité", def: "÷2 : dernier chiffre pair. ÷3 : somme des chiffres divisible par 3. ÷5 : finit par 0 ou 5. ÷9 : somme des chiffres divisible par 9. ÷10 : finit par 0." },
+          { terme: "PGCD — méthode rapide", def: "Algorithme d'Euclide : PGCD(48,18) → 48=18×2+12 → 18=12×1+6 → 12=6×2+0 → PGCD=6. Utile pour simplifier les fractions." },
+          { terme: "Conversions longueurs", def: "1 km = 1000 m | 1 m = 100 cm = 1000 mm | 1 cm = 10 mm. Pour les aires : ×100 à chaque étage (1 m²=10 000 cm²). Pour les volumes : ×1000 (1 m³=1 000 000 cm³)." },
+          { terme: "Conversions volumes/capacités", def: "1 L = 1 dm³ = 1000 cm³ = 1000 mL. 1 m³ = 1000 L. Astuce : 1 cm³ = 1 mL." },
+          { terme: "Conversions durées", def: "1 h = 60 min = 3600 s. 1 min = 60 s. 2h30 = 2,5 h (pas 2,3 h !). En calcul de vitesse, toujours convertir en unités cohérentes." },
+          { terme: "Vitesse — conversions réflexes", def: "36 km/h = 10 m/s | 72 km/h = 20 m/s | 108 km/h = 30 m/s. Méthode : ÷ 3,6. Astuce : 90 km/h ÷ 3,6 = 25 m/s." },
+          { terme: "Pourcentages — calculs directs", def: "10% de x = x÷10. 5% = x÷20. 20% = x÷5. 25% = x÷4. 50% = x÷2. Augmentation de 15% : ×1,15. Réduction de 20% : ×0,80.", niveau: 1 },
+          { terme: "Angles — réflexes", def: "Angle nul = 0°. Droit = 90°. Plat = 180°. Plein = 360°. Triangle : somme = 180°. Quadrilatère : somme = 360°. Angles alternes-internes (droites ∥) = égaux." },
+          { terme: "Identités remarquables — réflexes", def: "(a+b)²=a²+2ab+b² | (a−b)²=a²−2ab+b² | (a+b)(a−b)=a²−b². Ex rapide : (x+3)²=x²+6x+9. (2x−1)²=4x²−4x+1." },
+          { terme: "Équation 1er degré — réflexe", def: "Isoler x : faire passer les termes en x d'un côté, les nombres de l'autre. 3x−7=8 → 3x=15 → x=5. Vérifier en remplaçant : 3×5−7=8 ✓." },
+          { terme: "Proportionnalité — réflexe", def: "Tableau de proportionnalité : multiplier en croix. 3/5 = x/20 → x = 3×20÷5 = 12. Ou coefficient : ×4 → x = 3×4 = 12." },
+          { terme: "Pythagore — réflexe", def: "Triplets pythagoriciens à connaître : (3,4,5) | (5,12,13) | (6,8,10) | (8,15,17). Si on voit ces chiffres → triangle rectangle garanti.", niveau: 1 },
+          { terme: "Lecture graphique — réflexes", def: "Image de a = valeur de f(a) sur l'axe des y. Antécédent de b = valeur de x telle que f(x)=b. Signe de f : positif si courbe AU-DESSUS de l'axe x." },
+        ],
+      },
+    ],
+    quiz: [
+      { q: "(a + b)² = ?", r: ["a² + b²", "a² + ab + b²", "a² + 2ab + b²", "2a² + 2b²"], correct: 2 },
+      { q: "Dans un triangle rectangle, l'hypoténuse c vérifie :", r: ["c = a + b", "c² = a² − b²", "c² = a² + b²", "c = a × b"], correct: 2 },
+      { q: "sin(Â) dans un triangle rectangle, c'est :", r: ["Adjacent / hypoténuse", "Opposé / adjacent", "Opposé / hypoténuse", "Hypoténuse / opposé"], correct: 2 },
+      { q: "L'aire d'un disque de rayon r est :", r: ["πr", "2πr", "πr²", "4πr²"], correct: 2 },
+      { q: "Résoudre 2x + 6 = 0 :", r: ["x = 3", "x = −3", "x = 6", "x = −6"], correct: 1 },
+      { q: "La notation scientifique de 0,00045 est :", r: ["4,5 × 10³", "4,5 × 10⁻³", "4,5 × 10⁻⁴", "4,5 × 10⁴"], correct: 2 },
+      { q: "La médiane d'une série, c'est :", r: ["La valeur la plus fréquente", "La moyenne", "La valeur centrale", "L'étendue"], correct: 2 },
+      { q: "P(Ā) = 1 − P(A) signifie :", r: ["L'événement contraire", "L'événement certain", "L'événement impossible", "L'union"], correct: 0 },
+      { q: "Le volume d'un cube de côté 3 est :", r: ["9", "18", "27", "81"], correct: 2 },
+      { q: "Δ = b² − 4ac sert à :", r: ["Factoriser", "Résoudre une équation du 2nd degré", "Calculer une moyenne", "Trouver un angle"], correct: 1 },
+      { q: "f(x) = 3x + 2 est une fonction :", r: ["Carrée", "Linéaire", "Affine", "Inverse"], correct: 2 },
+      { q: "Si (DE) ∥ (BC), on utilise :", r: ["Pythagore", "Thalès", "Trigonométrie", "Euclide"], correct: 1 },
+      { q: "tan(Â) = ?", r: ["Opposé / hypoténuse", "Adjacent / hypoténuse", "Opposé / adjacent", "Hypoténuse / adjacent"], correct: 2 },
+      { q: "Volume d'un cylindre de rayon r et hauteur h :", r: ["2πrh", "πr²h", "πrh", "(1/3)πr²h"], correct: 1 },
+      { q: "L'étendue d'une série, c'est :", r: ["La moyenne", "La médiane", "Max − Min", "Q3 − Q1"], correct: 2 },
+      { q: "7 + 3 × 4 = ?", r: ["40", "19", "24", "28"], correct: 1 },
+      { q: "√144 = ?", r: ["11", "12", "13", "14"], correct: 1 },
+      { q: "2³ = ?", r: ["6", "9", "8", "16"], correct: 2 },
+      { q: "1 m² = combien de cm² ?", r: ["100 cm²", "1 000 cm²", "10 000 cm²", "100 000 cm²"], correct: 2 },
+      { q: "Augmenter de 20%, c'est multiplier par :", r: ["0,2", "0,8", "1,2", "1,02"], correct: 2 },
+      { q: "72 km/h en m/s = ?", r: ["20 m/s", "25 m/s", "72 m/s", "200 m/s"], correct: 0 },
+      { q: "10% de 350 = ?", r: ["3,5", "35", "105", "350"], correct: 1 },
+      { q: "Le triplet (3, 4, 5) forme :", r: ["Tout triangle", "Un triangle isocèle", "Un triangle rectangle", "Un triangle équilatéral"], correct: 2 },
+      { q: "Un nombre est divisible par 3 si :", r: ["Il est pair", "Il finit par 0 ou 5", "La somme de ses chiffres est divisible par 3", "Il est impair"], correct: 2 },
+      { q: "2h30 en heures décimales = ?", r: ["2,3 h", "2,5 h", "2,30 h", "2,6 h"], correct: 1 },
+      { q: "(-3) × (-5) = ?", r: ["-15", "+15", "-8", "+8"], correct: 1 },
+      { q: "(-3)² = ?", r: ["-9", "+9", "-6", "+6"], correct: 1 },
+      { q: "Une symétrie centrale de centre O : O est :", r: ["Sur la droite MM'", "Le milieu de [MM']", "Perpendiculaire à MM'", "À égale distance de M et du bord"], correct: 1 },
+      { q: "En Python, 'x = 5' est :", r: ["Une comparaison", "Une condition", "Une affectation", "Une boucle"], correct: 2 },
+      { q: "Une boucle 'while' s'arrête quand :", r: ["Elle a tourné 10 fois", "La condition devient fausse", "On l'appelle", "Le programme se termine"], correct: 1 },
+      { q: "Fréquence = ?", r: ["Effectif × total", "Effectif / total", "Total / effectif", "Total − effectif"], correct: 1 },
+      { q: "Échelle 1/25 000 : 2 cm sur la carte = ?", r: ["2 500 m", "500 m", "25 m", "50 000 m"], correct: 1 },
+    ],
+  },
+
+  "histoire-géo": {
+    icon: "🌍",
+    color: "#6db8a0",
+    fiches: [
+      {
+        titre: "⭐ Ce qui tombe le plus — Histoire-Géo",
+        contenu: [
+          { terme: "2GM + Shoah — quasi systématique", def: "Le thème le plus fréquent depuis 20 ans. Souvent abordé sous l'angle de la guerre totale, de l'occupation, de la Résistance, ou de la politique génocidaire nazie. 2024 : déportations vers Auschwitz.", niveau: 1, ex: "Sujets possibles : 'Comment la Shoah a-t-elle été organisée ?' / 'Quel rôle a joué la Résistance en France ?' / 'Que représente le régime de Vichy ?' → Connaître les faits précis + vocabulaire : génocide, solution finale, collaboration, résistant." },
+          { terme: "Guerre froide — très fréquent", def: "Les relations Est-Ouest, les blocs, la dissuasion nucléaire, la chute du mur de Berlin reviennent régulièrement. Souvent : compléter une frise ou analyser un document.", niveau: 1, ex: "Question type : 'Montrez que la Guerre froide est un affrontement indirect entre USA et URSS.' → Citer : Plan Marshall, OTAN, mur de Berlin, crise de Cuba, course aux armements." },
+          { terme: "Régimes totalitaires — fréquent", def: "Nazisme, stalinisme, fascisme. Souvent une question sur les caractéristiques d'un régime totalitaire ou sur la montée de Hitler au pouvoir.", niveau: 1, ex: "Caractéristiques communes : parti unique, culte du chef, propagande, terreur policière, idéologie totalitaire. → Toujours illustrer avec un exemple précis par caractéristique." },
+          { terme: "1GM — régulier", def: "La guerre des tranchées, les causes, les conséquences (traité de Versailles), le génocide arménien. Souvent associé à une analyse de document (photo, affiche, témoignage).", niveau: 1, ex: "Question type : 'D'après ce document et vos connaissances, décrivez les conditions de vie des soldats.' → Méthode : ce que montre le doc + ce que tu sais par ailleurs." },
+          { terme: "Aménagement du territoire — systématique en géo", def: "Métropolisation, espaces productifs, mobilités. Très récurrent dans les annales de géographie. Souvent : légender un croquis ou analyser une carte.", niveau: 1, ex: "Question type : 'Réalisez un croquis de l'organisation du territoire français.' → Métropoles (Paris, Lyon, Marseille) + littoraux denses + massifs vides + axes de communication." },
+          { terme: "Union européenne — fréquent", def: "Construction européenne, institutions, élargissement, euro. Souvent couplé avec la géographie (carte de l'UE) ou l'histoire (traités fondateurs).", niveau: 2, ex: "Dates clés : 1957 (Traité de Rome, CEE), 1992 (Maastricht, UE), 2002 (euro). Institutions : Parlement européen, Commission, Conseil. Libre circulation des personnes." },
+          { terme: "Développement durable — régulier en géo", def: "Transition énergétique, changement climatique, ressources. Souvent un document à analyser (graphique, carte) avec une question de développement.", niveau: 2, ex: "Question type : 'En quoi le développement durable répond-il aux défis du XXIe siècle ?' → 3 piliers : économique + social + environnemental. COP21, ODD 2030." },
+          { terme: "Valeurs de la République — systématique en EMC", def: "Liberté, Égalité, Fraternité, Laïcité. Question très fréquente. Souvent : définir une valeur + expliquer son importance + donner un exemple concret.", niveau: 1, ex: "Question type : 'Qu'est-ce que la laïcité ? Pourquoi est-ce une valeur importante ?' → Définition (séparation Église/État, loi 1905) + exemple (école publique) + rôle dans le vivre ensemble." },
+        ],
+      },
+      {
+        titre: "Avant 1914 — Révolution & colonisation",
+        contenu: [
+          { terme: "Révolution industrielle", def: "XVIIIe-XIXe s. Passage d'une économie agricole à une économie industrielle. Charbon, machine à vapeur, chemins de fer, usines. Angleterre en premier, puis France, Allemagne." },
+          { terme: "Conséquences sociales", def: "Exode rural (paysans vers les villes). Naissance du prolétariat (ouvriers). Conditions de travail difficiles : 12-16h/jour, travail des enfants, salaires bas." },
+          { terme: "Bourgeoisie industrielle", def: "Classe sociale qui possède les usines et le capital. S'enrichit grâce à l'industrie. S'oppose au prolétariat (Karl Marx : lutte des classes)." },
+          { terme: "Colonisation", def: "Fin XIXe s. : les puissances européennes conquièrent l'Afrique, l'Asie, l'Océanie. France et Royaume-Uni en tête. Justifications : économiques, politiques, idéologiques (mission civilisatrice)." },
+          { terme: "Partage de l'Afrique", def: "Conférence de Berlin (1884-1885) : les Européens se partagent l'Afrique sans consulter les Africains. L'Afrique presque entièrement colonisée en 1914." },
+          { terme: "Exploitation coloniale", def: "Les colonies fournissent matières premières (caoutchouc, coton, minerais) et marchés. Population locale exploitée, cultures imposées, langues locales interdites." },
+          { terme: "Résistances", def: "Révoltes et résistances dans les colonies : Algérie (Abd el-Kader), Madagascar, Indochine. Souvent écrasées dans le sang." },
+          { terme: "Tensions en Europe avant 1914", def: "Rivalités entre puissances (France/Allemagne après 1871). Course aux armements. Alliance Triple Entente vs Triple Alliance. L'Europe est une poudrière." },
+        ],
+      },
+      {
+        titre: "Repères chronologiques obligatoires",
+        contenu: [
+          { terme: "1914", def: "Début de la Première Guerre mondiale. Assassinat de l'archiduc François-Ferdinand à Sarajevo (28 juin). Déclenchement des alliances en chaîne." },
+          { terme: "1916", def: "Bataille de Verdun (21 févr. - 18 déc.). Symbole de la guerre d'usure : ~700 000 victimes. Offensive de la Somme." },
+          { terme: "1918", def: "Armistice du 11 novembre 1918. Fin de la Première Guerre mondiale. Victoire de la Triple Entente." },
+          { terme: "1939", def: "Début de la Seconde Guerre mondiale (1er septembre). Invasion de la Pologne par Hitler. France et Royaume-Uni déclarent la guerre à l'Allemagne." },
+          { terme: "1940", def: "Défaite française. Armistice signé le 22 juin. Appel du 18 juin du général de Gaulle depuis Londres. Début de l'Occupation et du régime de Vichy." },
+          { terme: "1944", def: "Débarquement en Normandie (D-Day, 6 juin). Libération de Paris (25 août). Début de la libération de la France." },
+          { terme: "1945", def: "Fin de la Seconde Guerre mondiale. Capitulation allemande (8 mai). Bombes atomiques sur Hiroshima et Nagasaki (6 et 9 août). Capitulation japonaise. Création de l'ONU." },
+          { terme: "1947", def: "Début de la Guerre froide. Discours de Truman (doctrine du containment). Plan Marshall d'aide économique américaine à l'Europe occidentale." },
+          { terme: "1957", def: "Traité de Rome : création de la CEE (Communauté Économique Européenne), ancêtre de l'UE. 6 pays fondateurs : France, Allemagne, Italie, Belgique, Pays-Bas, Luxembourg." },
+          { terme: "1961", def: "Construction du mur de Berlin (13 août). Sépare Berlin-Est (soviétique) et Berlin-Ouest (occidental). Symbole de la Guerre froide." },
+          { terme: "1989", def: "Chute du mur de Berlin (9 novembre). Fin symbolique de la Guerre froide. Début de la réunification allemande." },
+          { terme: "1992", def: "Traité de Maastricht : création de l'Union européenne (UE). Instaure la citoyenneté européenne et prépare la monnaie unique (euro introduit en 2002)." },
+        ],
+      },
+      {
+        titre: "1ère Guerre mondiale",
+        contenu: [
+          { terme: "Causes du conflit", def: "Assassinat de l'archiduc François-Ferdinand à Sarajevo le 28 juin 1914 par un nationaliste serbe. Ce déclencheur active le jeu des alliances : l'Europe bascule en quelques semaines dans la guerre.", niveau: 1 },
+          { terme: "Triple Entente vs Triple Alliance", def: "Entente : France, Royaume-Uni, Russie (puis Italie et USA en 1917). Alliance : Allemagne, Autriche-Hongrie. C'est un conflit mondial qui touche l'Europe, les colonies, le Moyen-Orient.", niveau: 1 },
+          { terme: "Guerre de mouvement → guerre de position", def: "En 1914, les armées avancent rapidement (guerre de mouvement). Fin 1914, le front se fige : commence la guerre des tranchées. Deux lignes de tranchées face à face sur des centaines de km.", niveau: 1 },
+          { terme: "Conditions dans les tranchées", def: "Soldats (les poilus) vivent dans la boue, le froid, sous les obus. Poux, rats, gaz de combat (chlore, ypérite). Traumatismes psychologiques (obus). Fraternisation parfois à Noël 1914.", niveau: 2 },
+          { terme: "Bataille de Verdun (1916)", def: "Février-décembre 1916. L'Allemagne veut 'saigner' l'armée française. Environ 700 000 victimes des deux côtés. Symbole de l'horreur de la guerre d'usure. Generaux Pétain et Joffre côté français.", niveau: 1 },
+          { terme: "Union sacrée", def: "En août 1914, tous les partis français (dont les socialistes) s'unissent pour l'effort de guerre. Plus d'opposition politique pendant le conflit. Cette union se fissure à partir de 1917.", niveau: 2 },
+          { terme: "Génocide arménien (1915)", def: "L'Empire ottoman massacre et déporte la population arménienne chrétienne. Entre 600 000 et 1,5 million de morts. Premier génocide du XXe siècle. Toujours nié par la Turquie aujourd'hui. Le terme 'génocide' sera inventé en 1944 par Raphael Lemkin.", niveau: 1 },
+          { terme: "Traité de Versailles (1919)", def: "Signé le 28 juin 1919. L'Allemagne est déclarée seule responsable (article 231 = clause de culpabilité). Elle perd l'Alsace-Lorraine, ses colonies, doit payer des réparations colossales (~132 milliards de marks-or). L'armée est limitée à 100 000 hommes. Ce traité humiliant prépare la montée du nazisme.", niveau: 1 },
+          { terme: "Bilan de la guerre", def: "Environ 10 millions de soldats morts, 20 millions de blessés. Des millions de civils tués. Carte de l'Europe redessinée : disparition des empires austro-hongrois, ottoman, russe. Naissance de nouveaux États.", niveau: 2 },
+        ],
+      },
+      {
+        titre: "2ème Guerre mondiale",
+        contenu: [
+          { terme: "Causes et déclenchement", def: "Hitler au pouvoir en 1933 en Allemagne. Il viole le traité de Versailles (réarmement, annexion de l'Autriche en 1938, des Sudètes). Le 1er septembre 1939, invasion de la Pologne : France et Royaume-Uni déclarent la guerre à l'Allemagne.", niveau: 1 },
+          { terme: "Défaite de la France (1940)", def: "Mai-juin 1940 : la Blitzkrieg (guerre éclair) enfonce les lignes françaises via les Ardennes. Le 22 juin 1940, la France signe l'armistice à Rethondes. La France est coupée en deux : zone occupée (nord) et zone libre (sud).", niveau: 1 },
+          { terme: "Le régime de Vichy", def: "Juillet 1940 : le maréchal Pétain obtient les pleins pouvoirs. Il instaure l'État français (Vichy). Devise : Travail, Famille, Patrie (remplace Liberté, Égalité, Fraternité). Vichy collabore avec l'Allemagne nazie : arrestation des Juifs, déportations, service du travail obligatoire (STO).", niveau: 1 },
+          { terme: "La collaboration", def: "Le gouvernement de Vichy aide activement les nazis. Rafle du Vél d'Hiv (16-17 juillet 1942) : 13 000 Juifs arrêtés à Paris par la police française et déportés vers Auschwitz. La responsabilité française reconnue par Chirac en 1995.", niveau: 1 },
+          { terme: "La Résistance française", def: "De Gaulle lance l'appel du 18 juin 1940 depuis Londres : refus de l'armistice, poursuite du combat. En France, résistants clandestins : sabotages, journaux clandestins, filières d'évasion. Jean Moulin unifie les mouvements de résistance intérieure en 1943 (arrestation et mort sous la torture).", niveau: 1 },
+          { terme: "La Shoah", def: "Génocide des Juifs d'Europe organisé par les nazis (solution finale, conférence de Wannsee, janvier 1942). Environ 6 millions de Juifs assassinés dans les camps d'extermination (Auschwitz-Birkenau, Treblinka, Sobibor...). Aussi : Roms, handicapés, homosexuels, opposants politiques. La Shoah est un crime contre l'humanité.", niveau: 1 },
+          { terme: "Les camps", def: "Camps de concentration : travail forcé, déshumanisation (Dachau, Buchenwald). Camps d'extermination : tuerie industrielle par gazage (Auschwitz, Treblinka). Libérés par les Alliés en 1944-1945. Les survivants témoignent : Simone Veil, Primo Levi.", niveau: 1 },
+          { terme: "Débarquement du 6 juin 1944", def: "Opération Overlord : 130 000 soldats alliés débarquent sur les plages de Normandie. Plus grande opération militaire de l'histoire. Paris libéré le 25 août 1944. L'Allemagne capitule le 8 mai 1945.", niveau: 1 },
+          { terme: "Bombe atomique & fin du conflit", def: "6 août 1945 : bombe atomique sur Hiroshima (~70 000 morts immédiats). 9 août : Nagasaki. Le Japon capitule le 2 septembre 1945. Fin de la Seconde Guerre mondiale. Débat éthique : était-ce justifié ?", niveau: 2 },
+          { terme: "Bilan & conséquences", def: "50 à 70 millions de morts (dont majorité de civils). Procès de Nuremberg (1945-1946) : jugement des criminels nazis, création du crime contre l'humanité. Création de l'ONU en 1945. Début de la Guerre froide. L'Europe dévastée doit se reconstruire.", niveau: 1 },
+        ],
+      },
+      {
+        titre: "Guerre froide & décolonisation",
+        contenu: [
+          { terme: "Qu'est-ce que la Guerre froide ?", def: "1947–1991 : affrontement indirect entre deux superpuissances. Les USA défendent le capitalisme et la démocratie libérale. L'URSS défend le communisme. Pas de guerre directe entre eux (risque nucléaire) mais rivalité permanente.", niveau: 1 },
+          { terme: "Plan Marshall & doctrine Truman (1947)", def: "USA proposent une aide économique massive pour reconstruire l'Europe occidentale (Plan Marshall). En échange : les pays doivent rester dans le camp occidental. L'URSS refuse et interdit à ses satellites d'accepter. L'Europe se divise.", niveau: 1 },
+          { terme: "Rideau de fer & blocs", def: "Churchill (1946) : 'un rideau de fer est descendu sur l'Europe'. À l'ouest : démocraties, économie de marché, OTAN (1949). À l'est : régimes communistes, économie planifiée, Pacte de Varsovie (1955). Berlin est coupée en deux.", niveau: 1 },
+          { terme: "Mur de Berlin (1961-1989)", def: "13 août 1961 : l'URSS fait construire le mur de Berlin pour stopper la fuite des Allemands de l'Est vers l'Ouest (3 millions partis depuis 1949). Symbole de la division du monde. 9 novembre 1989 : chute du mur, liesse populaire, réunification en 1990.", niveau: 1 },
+          { terme: "Crise de Cuba (1962)", def: "L'URSS installe des missiles nucléaires à Cuba (à 90 km des USA). Kennedy impose un blocus naval. 13 jours de tension extrême : le monde au bord de la guerre nucléaire. Khrouchtchev retire les missiles en échange du retrait de missiles américains en Turquie.", niveau: 1 },
+          { terme: "Décolonisation", def: "Après 1945, les peuples colonisés réclament leur indépendance. Causes : affaiblissement des métropoles, émergence des nationalismes, charte de l'ONU. Deux voies : négociation pacifique (Afrique noire française en 1960) ou guerres d'indépendance (Algérie, Indochine, Angola).", niveau: 1 },
+          { terme: "Guerre d'Algérie (1954-1962)", def: "Le FLN (Front de Libération National) déclenche l'insurrection le 1er novembre 1954. Guerre brutale des deux côtés : attentats du FLN, torture par l'armée française, 1 million de pieds-noirs rapatriés. Accords d'Évian (19 mars 1962) : indépendance algérienne. Conflit toujours douloureux dans les mémoires.", niveau: 1 },
+          { terme: "Fin de la Guerre froide", def: "Gorbatchev (URSS, 1985) lance perestroïka (réforme éco) et glasnost (ouverture). Régimes communistes d'Europe de l'Est s'effondrent. 9 nov. 1989 : chute du mur de Berlin. 25 décembre 1991 : dissolution de l'URSS. Fin de la bipolarité : les USA restent seule superpuissance.", niveau: 1 },
+        ],
+      },
+      {
+        titre: "La France depuis 1958",
+        contenu: [
+          { terme: "Ve République", def: "Depuis 1958. Constitution rédigée par De Gaulle. Président élu au suffrage universel direct depuis 1962." },
+          { terme: "Mai 68", def: "Mouvement de contestation sociale et culturelle en France. Grèves générales, révolte étudiante." },
+          { terme: "Construction européenne", def: "1957 : Traité de Rome (CEE). 1992 : Traité de Maastricht (UE). 2002 : passage à l'euro." },
+          { terme: "Droits des femmes", def: "Droit de vote : 1944. Contraception légalisée : 1967 (loi Neuwirth). IVG : 1975 (loi Veil)." },
+          { terme: "Immigration", def: "Trente Glorieuses (1945–1975) : arrivée massive d'immigrés pour reconstruire la France." },
+        ],
+      },
+      {
+        titre: "Le monde aujourd'hui",
+        contenu: [
+          { terme: "Mondialisation", def: "Intensification des échanges économiques, culturels et humains à l'échelle mondiale." },
+          { terme: "FMN", def: "Firmes multinationales : entreprises présentes dans plusieurs pays (Nike, Samsung…)." },
+          { terme: "Développement durable", def: "Répondre aux besoins du présent sans compromettre ceux des générations futures. 3 piliers : éco/social/environnement." },
+          { terme: "IDH", def: "Indice de développement humain : combine santé, éducation et niveau de vie." },
+          { terme: "COP21", def: "2015 à Paris : accord pour limiter le réchauffement climatique à +2°C." },
+          { terme: "Nord / Sud", def: "Inégalités mondiales entre pays développés (Nord) et pays en développement (Sud)." },
+          { terme: "Puissances émergentes", def: "BRICS : Brésil, Russie, Inde, Chine, Afrique du Sud. Économies en forte croissance." },
+        ],
+      },
+      {
+        titre: "Géographie — France & Monde",
+        contenu: [
+          { terme: "Métropolisation", def: "Concentration de la population et des activités dans les grandes villes." },
+          { terme: "Littoralisation", def: "Concentration des populations et activités sur les côtes." },
+          { terme: "DOM-TOM", def: "Territoires français hors métropole : Guadeloupe, Martinique, Réunion, Guyane, Mayotte, etc." },
+          { terme: "Union européenne", def: "27 pays membres, monnaie unique (€) pour 20 pays, libre circulation des personnes." },
+          { terme: "Axe Rhin-Rhône", def: "Grand couloir de circulation et d'urbanisation traversant la France du nord au sud-est." },
+          { terme: "Zones climatiques", def: "Équatorial (forêt dense), tropical (savane), aride (désert), tempéré (Europe), polaire (glaces)." },
+          { terme: "Flux migratoires", def: "Déplacements de populations du Sud vers le Nord. Réfugiés : fuient guerres et persécutions." },
+        ],
+      },
+      {
+        titre: "Espaces productifs & mobilités",
+        contenu: [
+          { terme: "Espace productif", def: "Lieu organisé pour produire des biens ou services. 3 types : agricole (champs, élevage), industriel (usine, zone industrielle), de services (bureaux, commerces, tourisme)." },
+          { terme: "Espace agricole", def: "Grande Plaine céréalière (Beauce), vignobles (Bordeaux, Bourgogne), élevage (Normandie, Massif central). Mécanisation et remembrement = moins d'agriculteurs mais plus productifs." },
+          { terme: "Espace industriel", def: "En déclin dans les anciens bassins (Nord, Lorraine). Reconversion difficile. Nouveaux espaces : technopôles (Sophia Antipolis), zones logistiques (plateformes)." },
+          { terme: "Espace de services", def: "Tertiaire = + de 75% des emplois en France. Concentré dans les grandes métropoles. Tourisme = premier secteur mondial (60 millions de touristes/an en France)." },
+          { terme: "Mobilités", def: "Déplacements de personnes : pendulaires (domicile-travail), résidentielles (changer de logement), touristiques, migratoires. Signe de mondialisation et d'inégalités." },
+          { terme: "Migrations internes", def: "En France : rural vers urbain. Attraction des grandes métropoles (Paris, Lyon, Bordeaux). Périurbanisation : développement des banlieues et communes proches." },
+          { terme: "Flux migratoires mondiaux", def: "Du Sud vers le Nord (travail, sécurité). Réfugiés : fuient guerres, persécutions (Syrie, Afghanistan). En 2023 : +100 millions de déplacés dans le monde (ONU)." },
+          { terme: "Mégalopole", def: "Conurbation de plusieurs métropoles. Ex : Mégalopolis américaine (Boston-NY-Washington). Axe rhénan (Amsterdam-Frankfurt-Bâle). Tokyo-Osaka au Japon." },
+          { terme: "FTN / FMN", def: "Firmes transnationales/multinationales : présentes dans plusieurs pays. Ex : Apple, Toyota, Total. Organisent la mondialisation. Délocalisent vers les pays à bas coûts." },
+          { terme: "Ports et hubs", def: "Noeuds des échanges mondiaux. Ex : Shanghai (1er port mondial), Singapour, Rotterdam. Les hubs aériens concentrent les liaisons (Dubai, Paris-CDG)." },
+        ],
+      },
+      {
+        titre: "Repères géographiques obligatoires",
+        contenu: [
+          { terme: "Les 5 océans", def: "Pacifique (le plus grand), Atlantique, Indien, Arctique, Antarctique (ou Austral). Le Pacifique représente 1/3 de la surface du globe." },
+          { terme: "Les 6 continents", def: "Europe, Asie, Afrique, Amérique (du Nord et du Sud), Océanie, Antarctique. L'Asie est le plus grand et le plus peuplé." },
+          { terme: "Union européenne", def: "27 pays membres (2024). Capitales à connaître : Paris (France), Berlin (Allemagne), Rome (Italie), Madrid (Espagne), Bruxelles (Belgique). Siège : Bruxelles/Strasbourg." },
+          { terme: "Grandes métropoles mondiales", def: "Tokyo (37M), Delhi (30M), Shanghai (26M), Mexico, São Paulo, Mumbai, New York, Beijing... Paris = 12M hab. (1ère ville européenne)." },
+          { terme: "DROM-COM français", def: "DROM : Guadeloupe (971), Martinique (972), Guyane (973), La Réunion (974), Mayotte (976). COM : Polynésie française, Nouvelle-Calédonie, Saint-Pierre-et-Miquelon..." },
+          { terme: "Fleuves français principaux", def: "Loire (1013 km, le plus long), Seine (776 km, Paris), Rhône (813 km, Lyon/Marseille), Garonne (575 km, Bordeaux), Rhin (frontière avec l'Allemagne)." },
+          { terme: "Massifs montagneux France", def: "Alpes (Mont Blanc 4808m, le plus haut), Pyrénées (frontière Espagne), Massif central, Vosges, Jura, Ardennes." },
+          { terme: "Pays et capitales à connaître", def: "Allemagne/Berlin, Espagne/Madrid, Italie/Rome, Royaume-Uni/Londres, USA/Washington, Chine/Beijing, Russie/Moscou, Brésil/Brasilia, Japon/Tokyo." },
+        ],
+      },
+      {
+        titre: "Développement durable & transition",
+        contenu: [
+          { terme: "Transition énergétique", def: "Passage des énergies fossiles (pétrole, charbon, gaz) vers les énergies renouvelables (solaire, éolien, hydraulique). Objectif : réduire les émissions de CO₂." },
+          { terme: "Énergies renouvelables", def: "Solaire, éolien (terrestre et offshore), hydraulique, géothermie, biomasse. Inépuisables mais intermittentes (dépendent de la météo). En forte croissance mondiale." },
+          { terme: "Risques naturels", def: "Séismes (zones de failles : Japon, Californie), cyclones (zones tropicales), inondations, avalanches, tsunamis, volcans. Risque = aléa x vulnérabilité." },
+          { terme: "Prévention des risques", def: "Plans de prévention (PPR), constructions parasismiques, digues, systèmes d'alerte précoce. Les pays riches mieux préparés que les pays pauvres." },
+          { terme: "Gestion de l'eau", def: "L'eau douce = 2,5% de l'eau mondiale. Stress hydrique dans les zones arides (Moyen-Orient, Afrique subsaharienne). Accès à l'eau potable = enjeu mondial." },
+          { terme: "Changement climatique", def: "Réchauffement de +1,1°C depuis l'ère préindustrielle. Conséquences : montée des eaux, événements extrêmes, migrations climatiques. Accord de Paris (COP21) : limiter à +2°C." },
+          { terme: "Déforestation", def: "Destruction des forêts (surtout Amazonie, Bornéo) pour l'agriculture (soja, élevage, palmiers à huile). Perte de biodiversité + libération de CO₂." },
+          { terme: "ODD", def: "Objectifs de Développement Durable : 17 objectifs fixés par l'ONU pour 2030. Faim, éducation, santé, égalité, climat... Cadre mondial pour un développement durable." },
+        ],
+      },
+      {
+        titre: "Méthode — Paragraphe argumenté",
+        contenu: [
+          { terme: "Structure AREX", def: "A = Affirmation. R = Raison. E = Exemple précis (date, nom, fait). X = conclusion partielle." },
+          { terme: "Étape 1", def: "Phrase d'annonce : répondre directement à la question." },
+          { terme: "Étape 2", def: "Arguments : 2 ou 3 idées développées avec exemples datés et précis." },
+          { terme: "Étape 3", def: "Conclusion : phrase bilan qui synthétise la réponse." },
+          { terme: "Connecteurs utiles", def: "D'abord / Ensuite / Enfin — En effet / Car / Ainsi — Cependant / De plus / En conclusion." },
+        ],
+      },
+    ],
+    quiz: [
+      { q: "En quelle année débute la Première Guerre mondiale ?", r: ["1912", "1914", "1916", "1918"], correct: 1 },
+      { q: "Le traité de Versailles est signé en :", r: ["1918", "1919", "1920", "1921"], correct: 1 },
+      { q: "La bataille de Verdun a lieu en :", r: ["1914", "1915", "1916", "1917"], correct: 2 },
+      { q: "Le débarquement en Normandie (D-Day) a lieu le :", r: ["6 juin 1943", "6 juin 1944", "6 août 1944", "8 mai 1945"], correct: 1 },
+      { q: "La Shoah désigne :", r: ["La Guerre froide", "Le génocide des Juifs", "La décolonisation", "L'armistice de 1940"], correct: 1 },
+      { q: "Le mur de Berlin tombe en :", r: ["1985", "1987", "1989", "1991"], correct: 2 },
+      { q: "La guerre d'Algérie se termine en :", r: ["1958", "1960", "1962", "1965"], correct: 2 },
+      { q: "La crise de Cuba a lieu en :", r: ["1958", "1960", "1962", "1965"], correct: 2 },
+      { q: "La Ve République est créée en :", r: ["1944", "1952", "1958", "1962"], correct: 2 },
+      { q: "La loi Veil légalise l'IVG en :", r: ["1967", "1972", "1975", "1980"], correct: 2 },
+      { q: "La COP21 a eu lieu à :", r: ["New York", "Berlin", "Paris", "Kyoto"], correct: 2 },
+      { q: "L'IDH mesure :", r: ["Le PIB uniquement", "La superficie", "Santé, éducation et niveau de vie", "Le nombre d'habitants"], correct: 2 },
+      { q: "BRICS désigne :", r: ["Des pays développés", "Des pays émergents", "Des pays en guerre", "Des pays européens"], correct: 1 },
+      { q: "L'ONU est créée en :", r: ["1919", "1939", "1945", "1949"], correct: 2 },
+      { q: "Le génocide arménien a lieu durant :", r: ["La 2e Guerre mondiale", "La 1ère Guerre mondiale", "La Guerre froide", "La décolonisation"], correct: 1 },
+      { q: "La Révolution industrielle débute en :", r: ["France", "Allemagne", "Angleterre", "États-Unis"], correct: 2 },
+      { q: "La conférence de Berlin (1884-1885) porte sur :", r: ["La paix en Europe", "Le partage de l'Afrique", "La SDN", "L'alliance franco-russe"], correct: 1 },
+      { q: "Le Traité de Rome (1957) crée :", r: ["L'ONU", "L'OTAN", "La CEE", "L'URSS"], correct: 2 },
+      { q: "En 1940, l'appel du 18 juin est lancé par :", r: ["Pétain", "Churchill", "De Gaulle", "Roosevelt"], correct: 2 },
+      { q: "Le mur de Berlin est construit en :", r: ["1947", "1955", "1961", "1968"], correct: 2 },
+    ],
+  },
+
+  svt: {
+    icon: "🧬",
+    color: "#a0c878",
+    fiches: [
+      {
+        titre: "⭐ Ce qui tombe le plus — SVT",
+        contenu: [
+          { terme: "Immunité & santé — quasi systématique", def: "Le thème santé/immunité tombe dans la grande majorité des annales. Vaccins, système immunitaire, microorganismes, maladies infectieuses. Thème post-Covid encore plus fréquent.", niveau: 1, ex: "2023 : le système immunitaire face à une infection. 2022 : comment fonctionne un vaccin. → Connaître : phagocytes (1ère ligne de défense), lymphocytes + anticorps (2e ligne), mémoire immunitaire." },
+          { terme: "Génétique & hérédité — très fréquent", def: "ADN, gènes, chromosomes, allèles dominants/récessifs, arbres généalogiques. Souvent : analyser un croisement ou lire un arbre généalogique.", niveau: 1, ex: "Question type : 'D'après cet arbre généalogique, la maladie est-elle dominante ou récessive ?' → Si deux parents sains ont un enfant malade → la maladie est récessive." },
+          { terme: "Écosystèmes & biodiversité — régulier", def: "Chaînes alimentaires, interactions entre espèces, impact humain sur la biodiversité. Souvent un document (graphique d'évolution d'une population) à analyser.", niveau: 1, ex: "2025 : impact des doryphores sur les pommes de terre. → Méthode : lire le document, identifier la relation (prédation, parasitisme, symbiose), expliquer la perturbation." },
+          { terme: "Reproduction — classique", def: "Reproduction sexuée et asexuée, méiose, fécondation, puberté, hormones. Souvent couplé avec la génétique.", niveau: 1, ex: "Question type : 'Expliquez comment le nombre de chromosomes est maintenu d'une génération à l'autre.' → Méiose (46→23) + fécondation (23+23=46) = constance du nombre." },
+          { terme: "Changement climatique — en hausse", def: "Effet de serre, CO₂, réchauffement, conséquences sur les écosystèmes. Thème en forte hausse depuis 2018. Souvent : analyser un graphique de températures.", niveau: 2, ex: "Question type : 'D'après ce graphique, comment évolue la température mondiale depuis 1900 ?' → Décrire la courbe (hausse, stabilisation, accélération) + relier à l'activité humaine." },
+          { terme: "Corps humain & effort physique — régulier", def: "Adaptation à l'effort, rythme cardiaque, respiration, muscles, besoins en énergie. Souvent un protocole expérimental à analyser.", niveau: 2, ex: "Question type : 'Comment le corps s'adapte-t-il à un effort physique intense ?' → Augmentation fréquence cardiaque + respiratoire → plus d'O₂ aux muscles → plus de respiration cellulaire → plus d'ATP." },
+        ],
+      },
+      {
+        titre: "La cellule & l'ADN",
+        contenu: [
+          { terme: "Noyau", def: "Contient l'ADN (information génétique). Centre de contrôle de la cellule.", niveau: 1 },
+          { terme: "Mitochondrie", def: "Produit l'énergie (ATP) par respiration cellulaire. 'Centrale énergétique'.", niveau: 2, ex: "Les cellules musculaires ont beaucoup de mitochondries car elles consomment beaucoup d'énergie." },
+          { terme: "Membrane cellulaire", def: "Enveloppe la cellule, régule les échanges avec l'extérieur." },
+          { terme: "ADN", def: "Molécule en double hélice portant l'information génétique. Composée de 4 bases : A, T, G, C.", niveau: 1, ex: "A s'apparie avec T, C avec G. Une mutation = changement d'une base → peut modifier une protéine." },
+          { terme: "Chromosome", def: "Structure condensée d'ADN. L'humain en a 46 (23 paires). Gamètes : 23.", niveau: 1, ex: "Cellule somatique : 46 chromosomes (2n). Gamète : 23 chromosomes (n). Après fécondation : 46 à nouveau." },
+          { terme: "Gène", def: "Portion d'ADN codant pour une protéine ou un caractère héréditaire.", niveau: 1, ex: "Gène des groupes sanguins → protéine sur les globules rouges. Gène de la couleur des yeux." },
+          { terme: "Mutation", def: "Modification de la séquence d'ADN. Peut être naturelle ou provoquée (UV, tabac). Peut causer des maladies." },
+        ],
+      },
+      {
+        titre: "Reproduction & hérédité",
+        contenu: [
+          { terme: "Méiose", def: "Division cellulaire qui produit les gamètes (ovule, spermatozoïde) avec 23 chromosomes.", niveau: 1, ex: "Cellule de départ : 46 chromosomes → méiose → 4 gamètes à 23 chromosomes chacun." },
+          { terme: "Fécondation", def: "Fusion de l'ovule (23) et du spermatozoïde (23) → zygote (46 chromosomes)." },
+          { terme: "Génotype", def: "Constitution génétique d'un individu (ses allèles).", niveau: 1, ex: "Génotype AA = homozygote dominant | Aa = hétérozygote | aa = homozygote récessif" },
+          { terme: "Phénotype", def: "Caractères observables d'un individu (résultat du génotype + environnement).", niveau: 1, ex: "Génotype Aa (hétérozygote) → phénotype [A] si A est dominant. L'environnement peut aussi modifier le phénotype (ex: bronzage)." },
+          { terme: "Allèle dominant", def: "Allèle qui s'exprime même en un seul exemplaire (noté en majuscule).", niveau: 1, ex: "Si A est dominant : AA → [A], Aa → [A], aa → [a] (seul le récessif en double s'exprime)" },
+          { terme: "Allèle récessif", def: "Allèle qui ne s'exprime qu'en double exemplaire (noté en minuscule). Ex : a." },
+          { terme: "Hétérozygote / homozygote", def: "Hétérozygote : deux allèles différents (Aa). Homozygote : deux allèles identiques (AA ou aa)." },
+        ],
+      },
+      {
+        titre: "Corps humain & santé",
+        contenu: [
+          { terme: "Système nerveux", def: "Cerveau + moelle épinière + nerfs. Traite les informations et coordonne les réponses." },
+          { terme: "Neurone", def: "Cellule nerveuse qui transmet l'influx nerveux via des synapses." },
+          { terme: "Digestion", def: "Tube digestif : bouche → œsophage → estomac → intestin grêle → gros intestin." },
+          { terme: "Enzymes digestives", def: "Amylase (glucides), lipase (lipides), protéase (protéines). Découpent les aliments." },
+          { terme: "Immunité", def: "Défense de l'organisme : phagocytes (mangent les microbes), lymphocytes (anticorps)." },
+          { terme: "Vaccin", def: "Introduit un antigène pour stimuler la mémoire immunitaire sans provoquer la maladie." },
+          { terme: "Système hormonal", def: "Glandes (thyroïde, pancréas, gonades) sécrètent des hormones qui régulent l'organisme." },
+        ],
+      },
+      {
+        titre: "Évolution & classification",
+        contenu: [
+          { terme: "Évolution", def: "Modification des espèces au fil du temps. Sélection naturelle : Darwin (1859)." },
+          { terme: "Sélection naturelle", def: "Les individus les mieux adaptés survivent et se reproduisent davantage → transmission des caractères avantageux." },
+          { terme: "Espèce", def: "Groupe d'individus pouvant se reproduire entre eux et donner une descendance fertile." },
+          { terme: "Fossile", def: "Trace ou reste d'un organisme passé conservé dans la roche. Preuve de l'évolution." },
+          { terme: "Arbre phylogénétique", def: "Schéma représentant les liens de parenté entre espèces, basé sur leurs caractères communs." },
+          { terme: "Homologie", def: "Structures similaires chez des espèces différentes prouvant une origine commune (ex : membre antérieur des vertébrés)." },
+        ],
+      },
+      {
+        titre: "Environnement & écologie",
+        contenu: [
+          { terme: "Écosystème", def: "Ensemble formé par un milieu (biotope) et les êtres vivants qui l'habitent (biocénose)." },
+          { terme: "Chaîne alimentaire", def: "Producteurs → consommateurs 1er ordre → 2e ordre → décomposeurs. Transfert d'énergie.", niveau: 2, ex: "Herbe → lapin → renard → décomposeurs. Seulement 10% de l'énergie passe d'un niveau au suivant." },
+          { terme: "Photosynthèse", def: "6CO₂ + 6H₂O + lumière → C₆H₁₂O₆ + 6O₂. Les plantes fabriquent leur matière organique.", niveau: 1, ex: "Une feuille verte reçoit de la lumière + capte le CO₂ de l'air + l'eau du sol → fabrique du glucose + libère O₂." },
+          { terme: "Respiration cellulaire", def: "Glucose + O₂ → CO₂ + H₂O + énergie (ATP). Se passe dans les mitochondries.", niveau: 1, ex: "Inverse de la photosynthèse. Un muscle qui travaille consomme du glucose + O₂ et rejette CO₂ + H₂O." },
+          { terme: "Cycle du carbone", def: "Le carbone circule entre atmosphère, êtres vivants et sol via la photosynthèse, la respiration et la décomposition." },
+          { terme: "Biodiversité", def: "Diversité des espèces, des gènes et des écosystèmes. Menacée par les activités humaines." },
+          { terme: "Effet de serre", def: "CO₂, méthane retiennent la chaleur. Naturel = indispensable. Amplifié par l'homme = réchauffement climatique." },
+        ],
+      },
+    ],
+    quiz: [
+      { q: "Combien de chromosomes possède une cellule humaine normale ?", r: ["23", "44", "46", "48"], correct: 2 },
+      { q: "Quel organite produit l'énergie dans la cellule ?", r: ["Noyau", "Mitochondrie", "Ribosome", "Vacuole"], correct: 1 },
+      { q: "L'ADN est composé de combien de bases différentes ?", r: ["2", "3", "4", "6"], correct: 2 },
+      { q: "La méiose produit des cellules avec :", r: ["46 chromosomes", "23 chromosomes", "92 chromosomes", "2 chromosomes"], correct: 1 },
+      { q: "Un allèle dominant s'exprime :", r: ["Seulement en double", "Même en un seul exemplaire", "Jamais", "Uniquement chez la femme"], correct: 1 },
+      { q: "Les anticorps sont produits par :", r: ["Les phagocytes", "Les lymphocytes", "Les neurones", "Les enzymes"], correct: 1 },
+      { q: "La photosynthèse se résume en :", r: ["Glucose → CO₂ + H₂O", "CO₂ + H₂O + lumière → Glucose + O₂", "O₂ → glucose", "H₂O → O₂"], correct: 1 },
+      { q: "La sélection naturelle est une théorie de :", r: ["Lamarck", "Pasteur", "Darwin", "Mendel"], correct: 2 },
+      { q: "Un hétérozygote possède :", r: ["Deux allèles identiques", "Deux allèles différents", "Un seul allèle", "Aucun allèle"], correct: 1 },
+      { q: "La respiration cellulaire se passe dans :", r: ["Le noyau", "Les chloroplastes", "Les mitochondries", "La membrane"], correct: 2 },
+      { q: "Une mutation est :", r: ["Une division cellulaire", "Une modification de l'ADN", "Une protéine", "Un gène"], correct: 1 },
+      { q: "Dans une chaîne alimentaire, les producteurs sont :", r: ["Les carnivores", "Les décomposeurs", "Les végétaux", "Les herbivores"], correct: 2 },
+    ],
+  },
+
+  "physique-chimie": {
+    icon: "⚗️",
+    color: "#8fb3d9",
+    fiches: [
+      {
+        titre: "⭐ Ce qui tombe le plus — Physique-Chimie",
+        contenu: [
+          { terme: "Électricité — quasi systématique", def: "Loi d'Ohm (U=RI), circuits série/parallèle, puissance, énergie. Présent dans la quasi-totalité des annales. Souvent : calcul numérique à partir d'un schéma de circuit.", niveau: 1, ex: "2024 : circuit avec résistances, calcul de U et I. 2023 : calcul de puissance d'un appareil. → Méthode : identifier série ou parallèle → appliquer les lois → calculer avec la bonne formule." },
+          { terme: "Vitesse & mouvements — très fréquent", def: "Calcul de vitesse moyenne (v=d/t), conversion km/h ↔ m/s, description d'un mouvement (uniforme, accéléré). Souvent dans un contexte concret (voiture, vélo, planète).", niveau: 1, ex: "Un cycliste parcourt 36 km en 1h30. v = 36/1,5 = 24 km/h = 24/3,6 ≈ 6,7 m/s. → Toujours vérifier les unités avant de calculer." },
+          { terme: "Réactions chimiques — fréquent", def: "Identifier réactifs et produits, équilibrer une équation, loi de conservation de la masse. Souvent : expérience décrite avec des mesures à analyser.", niveau: 1, ex: "Question type : 'Vérifiez la loi de conservation de la masse.' → Peser avant + après la réaction → masse totale identique. Si une combustion produit des gaz, peser dans un système fermé." },
+          { terme: "pH & solutions — classique", def: "Mesure du pH, classification acide/neutre/basique, indicateurs colorés. Souvent : classer des solutions ou expliquer une expérience.", niveau: 1, ex: "Question type : 'Classez ces solutions par pH croissant : eau de Javel, citron, eau pure, eau savonneuse.' → Citron(2) < eau pure(7) < eau savonneuse(9) < eau de Javel(13)." },
+          { terme: "Optique — régulier", def: "Réfraction, lentilles convergentes/divergentes, vergence. Souvent : construction géométrique d'une image ou calcul de vergence.", niveau: 2, ex: "Question type : 'Une lentille a une distance focale f'=25cm. Quelle est sa vergence ?' → V = 1/f' = 1/0,25 = 4 dioptries. → Toujours convertir f' en mètres avant de calculer." },
+          { terme: "Son & ondes — en hausse", def: "Fréquence, période, longueur d'onde, niveau sonore en décibels. Thème en hausse depuis 2021. Souvent couplé avec santé (surdité, protection auditive).", niveau: 2, ex: "Question type : 'Un son a une fréquence de 440 Hz. Calculez sa période.' → T = 1/f = 1/440 ≈ 0,0023 s. Grave = basse fréquence, aigu = haute fréquence." },
+        ],
+      },
+      {
+        titre: "Électricité — bases",
+        contenu: [
+          { terme: "Tension (U)", def: "Différence de potentiel électrique, en Volts (V). Mesurée avec un voltmètre en dérivation.", niveau: 1, ex: "Pile : 1,5 V | Secteur maison : 230 V | Batterie voiture : 12 V" },
+          { terme: "Intensité (I)", def: "Débit des charges électriques, en Ampères (A). Mesurée avec un ampèremètre en série.", niveau: 1, ex: "Ampoule LED : ~0,1 A | Radiateur électrique : ~10 A | Court-circuit : plusieurs centaines d'A" },
+          { terme: "Résistance (R)", def: "Opposition au courant, en Ohms (Ω). Loi d'Ohm : U = R × I", niveau: 1, ex: "U=12V, R=6Ω → I = U/R = 12/6 = 2A | U=6V, I=2A → R = U/I = 3Ω" },
+          { terme: "Puissance (P)", def: "P = U × I, en Watts (W). Énergie consommée par unité de temps.", niveau: 1, ex: "Ampoule 230V / 0,5A → P = 115W | Téléphone 5V / 2A → P = 10W" },
+          { terme: "Énergie (E)", def: "E = P × t, en Joules (J) ou Watt-heures (Wh). Consommée sur une durée t." },
+          { terme: "Court-circuit", def: "Connexion directe entre deux bornes → intensité très élevée, danger d'incendie." },
+          { terme: "Circuit série", def: "Composants à la suite : même intensité partout. U_total = U1 + U2.", niveau: 1, ex: "I = 2A partout | U1=4V, U2=6V → U_total=10V | R_total = R1+R2" },
+          { terme: "Circuit parallèle", def: "Composants en dérivation : même tension. I_total = I1 + I2.", niveau: 1, ex: "U = 12V partout | I1=1A, I2=2A → I_total=3A | Utilisé dans les maisons (chaque appareil a sa tension)" },
+        ],
+      },
+      {
+        titre: "Optique & lumière",
+        contenu: [
+          { terme: "Vitesse de la lumière", def: "c = 300 000 km/s dans le vide (3 × 10⁸ m/s)." },
+          { terme: "Réfraction", def: "Déviation d'un rayon lumineux quand il change de milieu (eau/air). Lois de Snell-Descartes.", niveau: 2, ex: "Une cuillère dans un verre d'eau semble brisée. Un poisson dans l'eau n'est pas là où on le voit." },
+          { terme: "Réflexion", def: "Rebond de la lumière sur une surface. Angle incident = angle réfléchi." },
+          { terme: "Spectre visible", def: "Lumière blanche décomposée : violet (400 nm) → rouge (700 nm). Arc-en-ciel." },
+          { terme: "Lentille convergente", def: "Fait converger les rayons (plus épaisse au centre). Loupe, objectif photo, œil." },
+          { terme: "Lentille divergente", def: "Fait diverger les rayons (plus mince au centre). Verres pour myopes." },
+          { terme: "Vergence (V)", def: "V = 1/f', en Dioptries (δ). f' = distance focale. Plus V est grand, plus la lentille est puissante.", niveau: 2, ex: "f'=0,2m → V=5 δ | Myope : lentille divergente V<0 | Hypermétrope : lentille convergente V>0" },
+        ],
+      },
+      {
+        titre: "Mécanique & forces",
+        contenu: [
+          { terme: "Vitesse moyenne", def: "v = d / t (distance sur temps). En m/s ou km/h.", niveau: 1, ex: "d=180 km en t=2h → v = 90 km/h | Même en m/s : 180 000m / 7200s = 25 m/s" },
+          { terme: "Conversion vitesse", def: "km/h → m/s : ÷ 3,6. m/s → km/h : × 3,6." },
+          { terme: "Force", def: "Interaction entre deux objets, en Newtons (N). Représentée par un vecteur (point d'application, direction, sens, valeur)." },
+          { terme: "Poids (P)", def: "P = m × g. g ≈ 9,8 N/kg sur Terre, 1,6 N/kg sur la Lune.", niveau: 1, ex: "Masse 70 kg → Poids Terre = 70×9,8 = 686 N | Même personne sur Lune = 70×1,6 = 112 N" },
+          { terme: "Principe d'inertie", def: "Un objet reste au repos ou en MRU si les forces se compensent (résultante nulle)." },
+          { terme: "Pression (p)", def: "p = F / S, en Pascals (Pa). Force exercée par unité de surface.", niveau: 2, ex: "Aiguille : petite surface → grande pression. Pression atmosphérique ≈ 101 325 Pa ≈ 1 bar." },
+          { terme: "MRU / MRUA", def: "MRU : vitesse constante (forces équilibrées). MRUA : vitesse varie (forces déséquilibrées)." },
+        ],
+      },
+      {
+        titre: "Chimie — atomes & réactions",
+        contenu: [
+          { terme: "Atome", def: "Plus petite unité de matière : noyau (protons + neutrons) + électrons en orbite." },
+          { terme: "Élément chimique", def: "Défini par son numéro atomique Z (nombre de protons). Ex : H (Z=1), C (Z=6), O (Z=8)." },
+          { terme: "Molécule", def: "Association d'atomes liés. Ex : H₂O (eau), CO₂ (dioxyde de carbone), O₂ (dioxygène)." },
+          { terme: "Réaction chimique", def: "Transformation de réactifs en produits. Conservation de la masse et des atomes.", niveau: 1, ex: "2H₂ + O₂ → 2H₂O | Vérif : gauche 4H+2O, droite 4H+2O ✓ | Masse avant = masse après" },
+          { terme: "Acide / Base", def: "Acide : libère des ions H⁺ (pH < 7). Base : capte des ions H⁺ (pH > 7). Neutre : pH = 7.", niveau: 1, ex: "Acides : vinaigre, soda, citron. Bases : soude, ammoniaque, savon. Danger si pH très bas ou très haut." },
+          { terme: "pH", def: "Mesure l'acidité. Échelle de 0 à 14. pH 7 = neutre. Mesuré avec du papier pH ou un pH-mètre.", niveau: 1, ex: "Citron : pH≈2 | Eau pure : pH=7 | Eau de Javel : pH≈13 | Sang : pH≈7,4 (légèrement basique)" },
+          { terme: "Equation bilan", def: "Réactifs → Produits. Équilibrer en vérifiant que chaque atome est conservé des deux côtés." },
+        ],
+      },
+      {
+        titre: "Signaux & ondes",
+        contenu: [
+          { terme: "Onde", def: "Perturbation se propageant dans un milieu. Transversale (corde) ou longitudinale (son)." },
+          { terme: "Son", def: "Onde mécanique longitudinale. Se propage dans les solides, liquides et gaz. Pas dans le vide." },
+          { terme: "Fréquence (f)", def: "Nombre de vibrations par seconde, en Hertz (Hz). Grave : basse fréquence. Aigu : haute fréquence." },
+          { terme: "Période (T)", def: "Durée d'une oscillation complète. T = 1/f. En secondes." },
+          { terme: "Longueur d'onde (λ)", def: "λ = v × T = v/f. Distance entre deux points en phase. En mètres." },
+          { terme: "Vitesse du son", def: "≈ 340 m/s dans l'air à 20°C. Plus rapide dans les liquides et les solides." },
+          { terme: "Décibel (dB)", def: "Unité de niveau sonore. 0 dB = seuil d'audition. 85 dB = risque pour l'ouïe. 130 dB = douleur." },
+        ],
+      },
+    ],
+    quiz: [
+      { q: "La loi d'Ohm est :", r: ["U = I + R", "U = R × I", "I = U × R", "R = U + I"], correct: 1 },
+      { q: "La vitesse de la lumière dans le vide est :", r: ["30 000 km/s", "300 000 km/s", "3 000 000 km/s", "3 000 km/s"], correct: 1 },
+      { q: "En circuit série, l'intensité est :", r: ["Différente partout", "La même partout", "Nulle", "Doublée"], correct: 1 },
+      { q: "Le voltmètre se branche :", r: ["En série", "En dérivation", "N'importe comment", "Hors circuit"], correct: 1 },
+      { q: "La puissance électrique P est égale à :", r: ["U + I", "U / I", "U × I", "R / I"], correct: 2 },
+      { q: "La vergence d'une lentille s'exprime en :", r: ["Newtons", "Dioptries", "Watts", "Hertz"], correct: 1 },
+      { q: "P = m × g : que représente g sur Terre ?", r: ["1 N/kg", "9,8 N/kg", "10 m/s", "0 N/kg"], correct: 1 },
+      { q: "La formule de la vitesse moyenne est :", r: ["v = t / d", "v = d × t", "v = d / t", "v = d + t"], correct: 2 },
+      { q: "Un pH de 3 indique un milieu :", r: ["Neutre", "Basique", "Acide", "Salin"], correct: 2 },
+      { q: "La fréquence s'exprime en :", r: ["Newtons", "Hertz", "Watts", "Décibels"], correct: 1 },
+      { q: "Le son se propage :", r: ["Uniquement dans l'air", "Uniquement dans le vide", "Dans les solides, liquides et gaz", "Dans le vide uniquement"], correct: 2 },
+      { q: "La vitesse du son dans l'air est environ :", r: ["34 m/s", "340 m/s", "3400 m/s", "300 000 km/s"], correct: 1 },
+    ],
+  },
+
+  emc: {
+    icon: "⚖️",
+    color: "#f5c842",
+    fiches: [
+      {
+        titre: "La démocratie & la République",
+        contenu: [
+          { terme: "Démocratie", def: "Régime politique où le pouvoir appartient au peuple. Représentative en France : les citoyens élisent leurs représentants." },
+          { terme: "Suffrage universel", def: "Tout citoyen de 18 ans+ peut voter. Direct (président) ou indirect (Sénat)." },
+          { terme: "Ve République", def: "Régime actuel depuis 1958. Président élu pour 5 ans, Premier ministre, Parlement (AN + Sénat)." },
+          { terme: "Séparation des pouvoirs", def: "Exécutif (gouvernement), Législatif (Parlement = vote les lois), Judiciaire (tribunaux)." },
+          { terme: "État de droit", def: "Tout le monde, même l'État, est soumis à la loi. Garantit les libertés individuelles." },
+          { terme: "Citoyen", def: "Personne ayant la nationalité et donc des droits (voter, se présenter) et des devoirs (respecter les lois, payer les impôts)." },
+          { terme: "Valeurs républicaines", def: "Liberté, Égalité, Fraternité. Laïcité (séparation Église/État). Devise officielle de la France." },
+        ],
+      },
+      {
+        titre: "Les droits & libertés",
+        contenu: [
+          { terme: "Déclaration 1789", def: "DDHC : Déclaration des Droits de l'Homme et du Citoyen. Droits naturels et imprescriptibles : liberté, propriété, sûreté, résistance à l'oppression." },
+          { terme: "Droits fondamentaux", def: "Liberté d'expression, de réunion, de la presse, de culte, d'aller et venir, droit à l'éducation, à la santé." },
+          { terme: "DUDH", def: "Déclaration Universelle des Droits de l'Homme (1948, ONU). Valable pour tous les humains sur Terre." },
+          { terme: "CEDH", def: "Convention Européenne des Droits de l'Homme (1950). Protège les droits en Europe. Cour à Strasbourg." },
+          { terme: "Laïcité", def: "Neutralité de l'État vis-à-vis des religions. Séparation Église/État depuis loi de 1905. L'État ne finance pas les religions." },
+          { terme: "Libertés et limites", def: "La liberté s'arrête où commence celle des autres. Lois pénales limitent les abus (diffamation, haine, etc.)." },
+        ],
+      },
+      {
+        titre: "Justice & institutions",
+        contenu: [
+          { terme: "Justice", def: "Rendre à chacun ce qui lui est dû. Principes : égalité devant la loi, présomption d'innocence, droit à un procès équitable." },
+          { terme: "Présomption d'innocence", def: "Toute personne est présumée innocente jusqu'à preuve du contraire. Pilier de la justice pénale." },
+          { terme: "Conseil constitutionnel", def: "Vérifie que les lois respectent la Constitution. 9 membres nommés. Garant des droits fondamentaux." },
+          { terme: "Défenseur des droits", def: "Autorité indépendante qui protège les citoyens contre les abus des services publics ou discriminations." },
+          { terme: "ONG", def: "Organisation Non Gouvernementale : agit pour l'intérêt général sans lien avec les États (Amnesty, Médecins Sans Frontières)." },
+          { terme: "Droit pénal / civil", def: "Pénal : sanctionne les infractions (amende, prison). Civil : règle les conflits entre particuliers (divorce, contrats)." },
+        ],
+      },
+      {
+        titre: "Engagement & citoyenneté",
+        contenu: [
+          { terme: "Engagement citoyen", def: "Participer à la vie de la cité : voter, militer, signer des pétitions, s'engager dans des associations." },
+          { terme: "SNU", def: "Service National Universel : dispositif pour renforcer la cohésion nationale chez les 15-17 ans." },
+          { terme: "Syndicat", def: "Organisation qui défend les droits des travailleurs. Droit de grève garanti par la Constitution." },
+          { terme: "Partis politiques", def: "Organisations qui proposent un programme et des candidats aux élections. Pluralisme = signe de démocratie." },
+          { terme: "Médias & démocratie", def: "Presse libre = 4e pouvoir. Rôle : informer, critiquer, surveiller. Fake news = menace pour la démocratie." },
+          { terme: "Discrimination", def: "Traitement inégal basé sur la race, le sexe, l'origine… Interdite par la loi. Art. 225-1 du Code pénal." },
+        ],
+      },
+      {
+        titre: "Enjeux contemporains",
+        contenu: [
+          { terme: "Développement durable", def: "Satisfaire les besoins actuels sans compromettre les générations futures. Agenda 2030, ODD (Objectifs de Développement Durable)." },
+          { terme: "Droits des femmes", def: "Égalité homme/femme : droit de vote (1944), loi Veil (1975), loi contre le harcèlement. Reste des inégalités salariales." },
+          { terme: "Racisme & antisémitisme", def: "Délits pénaux en France. Loi Pleven (1972) condamne l'incitation à la haine raciale." },
+          { terme: "Numérique & droits", def: "Droit à l'image, vie privée en ligne, cyberharcèlement (délit). RGPD : protection des données personnelles." },
+          { terme: "Solidarité internationale", def: "Aide au développement, droit d'asile pour les réfugiés, coopération internationale (ONU, OMS, UNESCO)." },
+          { terme: "Bioéthique", def: "Réglementation des sciences médicales pour protéger la dignité humaine (PMA, don d'organes, euthanasie)." },
+        ],
+      },
+      {
+        titre: "Défense & sécurité nationale",
+        contenu: [
+          { terme: "Défense nationale", def: "Ensemble des moyens militaires et civils pour protéger le territoire et les citoyens. Armée de terre, marine, armée de l'air, gendarmerie, renseignement." },
+          { terme: "Service militaire / SNU", def: "Service militaire obligatoire supprimé en 1997. Remplacé par la JDC (Journée Défense et Citoyenneté). SNU (Service National Universel) expérimenté depuis 2019 pour les 15-17 ans." },
+          { terme: "OTAN", def: "Organisation du Traité de l'Atlantique Nord : alliance militaire de défense collective (29+4 pays). Article 5 : une attaque contre un membre = attaque contre tous." },
+          { terme: "ONU et maintien de la paix", def: "Le Conseil de sécurité (5 membres permanents : USA, Russie, Chine, France, Royaume-Uni) peut autoriser des opérations militaires. Casques bleus pour les zones de conflit." },
+          { terme: "Union européenne et défense", def: "Politique de Sécurité et de Défense Commune (PSDC). Pas d'armée commune mais coopérations. Europol (police), Frontex (frontières), Eurojust (justice)." },
+          { terme: "Terrorisme", def: "Actes de violence visant à terroriser une population pour des fins politiques ou idéologiques. Plan Vigipirate en France (niveaux d'alerte). Lois antiterroristes renforcées après 2015." },
+          { terme: "Renseignement", def: "Services secrets français : DGSI (intérieur), DGSE (extérieur). Surveillance des menaces, contre-espionnage, lutte contre le terrorisme." },
+        ],
+      },
+      {
+        titre: "Médias, information & esprit critique",
+        contenu: [
+          { terme: "Liberté de la presse", def: "Droit fondamental (art. 11 de la DDHC 1789). France classée ~24e mondiale (RSF 2024). Menacée dans les régimes autoritaires. Loi sur la presse : 29 juillet 1881." },
+          { terme: "Les 4 types de médias", def: "Presse écrite (journaux, magazines). Audiovisuel (TV, radio). Internet et réseaux sociaux. Agences de presse (AFP, Reuters : fournissent l'info aux médias)." },
+          { terme: "Désinformation / Fake news", def: "Fausse information diffusée volontairement. Amplifiée par les réseaux sociaux. But : manipuler l'opinion, semer la discorde. Phénomène mondial aggravé par les algorithmes." },
+          { terme: "Comment vérifier une info ?", def: "1. Identifier la source (qui publie ?). 2. Vérifier la date. 3. Chercher d'autres sources indépendantes. 4. Utiliser des sites de fact-checking (AFP Factuel, Les Décodeurs)." },
+          { terme: "Esprit critique", def: "Capacité à analyser, questionner, ne pas accepter une info sans vérification. Compétence civique fondamentale à l'ère numérique. S'apprend à l'école (EMI : Éducation aux Médias et à l'Information)." },
+          { terme: "Réseaux sociaux et démocratie", def: "Permettent la libre expression mais aussi la diffusion rapide de désinformation, le cyberharcèlement, les bulles de filtre (algorithmes qui enferment dans ses propres opinions)." },
+          { terme: "Médias publics", def: "Financés par l'État mais avec indépendance éditoriale. France Télévisions, Radio France, France Médias Monde (RFI, France 24). Contrôlés par l'ARCOM (ex-CSA)." },
+          { terme: "Propagande", def: "Utilisation des médias pour diffuser des idées politiques de façon biaisée ou mensongère. Utilisée par les régimes totalitaires (nazisme, stalinisme) et encore présente aujourd'hui." },
+        ],
+      },
+    ],
+    quiz: [
+      { q: "La devise de la République française est :", r: ["Justice, Vérité, Nation", "Liberté, Égalité, Fraternité", "Travail, Famille, Patrie", "Unité, Progrès, Justice"], correct: 1 },
+      { q: "La DDHC date de :", r: ["1789", "1815", "1870", "1905"], correct: 0 },
+      { q: "La laïcité en France est instaurée par la loi de :", r: ["1789", "1881", "1905", "1945"], correct: 2 },
+      { q: "La présomption d'innocence signifie :", r: ["Le coupable est connu d'avance", "Toute personne est innocente jusqu'à preuve du contraire", "Les témoins décident", "Le juge est toujours présent"], correct: 1 },
+      { q: "Le Parlement est composé de :", r: ["Le Président et le PM", "L'Assemblée nationale et le Sénat", "Le Conseil constitutionnel", "Les ministres"], correct: 1 },
+      { q: "L'âge légal pour voter en France est :", r: ["16 ans", "17 ans", "18 ans", "21 ans"], correct: 2 },
+      { q: "La DUDH a été adoptée par :", r: ["La France", "L'Union européenne", "L'ONU", "Le Conseil de l'Europe"], correct: 2 },
+      { q: "Le pouvoir judiciaire est exercé par :", r: ["Le Président", "Le Parlement", "Les tribunaux", "Le gouvernement"], correct: 2 },
+      { q: "Une ONG est :", r: ["Un parti politique", "Une organisation indépendante des États", "Un ministère", "Une entreprise publique"], correct: 1 },
+      { q: "Le droit de grève est :", r: ["Interdit", "Toléré mais pas légal", "Garanti par la Constitution", "Réservé aux fonctionnaires"], correct: 2 },
+      { q: "Fake news est un danger pour :", r: ["L'économie uniquement", "La démocratie et l'information", "L'environnement", "La justice"], correct: 1 },
+      { q: "Le RGPD protège :", r: ["Les frontières", "Les données personnelles en ligne", "Les brevets", "Les marques commerciales"], correct: 1 },
+      { q: "L'OTAN est fondée sur quel principe clé ?", r: ["La neutralité", "La défense collective (art.5)", "Le libre-échange", "La non-ingérence"], correct: 1 },
+      { q: "Le fact-checking sert à :", r: ["Créer des infos", "Vérifier la véracité d'une information", "Censurer les médias", "Financer la presse"], correct: 1 },
+      { q: "L'ARCOM en France contrôle :", r: ["L'armée", "Les médias audiovisuels", "Les réseaux sociaux uniquement", "La presse écrite"], correct: 1 },
+      { q: "La propagande est caractérisée par :", r: ["L'objectivité", "La diffusion d'idées biaisées pour influencer", "Le fact-checking", "La liberté de la presse"], correct: 1 },
+    ],
+  },
+};
+
+const MATIERE_NAMES = Object.keys(MATIERES);
+
+function BrevetApp() {
+  const { useState } = React;
+  const [screen, setScreen] = useState("home");
+  const [selectedMatiere, setSelectedMatiere] = useState(null);
+  const [mode, setMode] = useState(null);
+  const [ficheIdx, setFicheIdx] = useState(0);
+  const [quizIdx, setQuizIdx] = useState(0);
+  const [quizAnswered, setQuizAnswered] = useState(null);
+  const [score, setScore] = useState(0);
+  const [quizDone, setQuizDone] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const matiere = selectedMatiere ? MATIERES[selectedMatiere] : null;
+  const accent = matiere?.color || "#b39ddb";
+
+  function startMatiere(name) {
+    setSelectedMatiere(name);
+    setScreen("matiere");
+    setMode(null); setFicheIdx(0); setQuizIdx(0);
+    setQuizAnswered(null); setScore(0); setQuizDone(false);
+    setSearchTerm("");
+  }
+
+  function startMode(m) {
+    setMode(m); setScreen(m); setFicheIdx(0); setQuizIdx(0);
+    setQuizAnswered(null); setScore(0); setQuizDone(false);
+    setSearchTerm("");
+  }
+
+  function answerQuiz(idx) {
+    if (quizAnswered !== null) return;
+    setQuizAnswered(idx);
+    if (idx === matiere.quiz[quizIdx].correct) setScore(s => s + 1);
+  }
+
+  function nextQuiz() {
+    if (quizIdx + 1 >= matiere.quiz.length) setQuizDone(true);
+    else { setQuizIdx(q => q + 1); setQuizAnswered(null); }
+  }
+
+  function goBack() {
+    if (screen === "home") return;
+    if (screen === "matiere") setScreen("home");
+    else setScreen("matiere");
+  }
+
+  const pct = matiere ? Math.round((quizIdx / matiere.quiz.length) * 100) : 0;
+
+  // Search across all fiches of current matiere
+  const searchResults = searchTerm.length > 1 && matiere
+    ? matiere.fiches.flatMap((f, fi) =>
+        f.contenu
+          .filter(item =>
+            item.terme.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            item.def.toLowerCase().includes(searchTerm.toLowerCase())
+          )
+          .map(item => ({ ...item, ficheTitle: f.titre, ficheIdx: fi }))
+      )
+    : [];
+
+  const headerTitle = screen === "home" ? "Brevet des collèges"
+    : screen === "matiere" ? `${matiere.icon} ${selectedMatiere.charAt(0).toUpperCase() + selectedMatiere.slice(1)}`
+    : screen === "quiz" ? `Quiz — ${selectedMatiere}`
+    : `Fiches — ${selectedMatiere}`;
+
+  return (
+    <div style={{
+      minHeight: "100vh",
+      background: "linear-gradient(160deg, #0a0d14 0%, #0d1018 60%, #0f1220 100%)",
+      fontFamily: "'Georgia', serif",
+      color: "#f0ece4",
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      padding: "0 16px 80px",
+    }}>
+      {/* Header */}
+      <div style={{
+        width: "100%",
+        maxWidth: 600,
+        display: "flex",
+        alignItems: "center",
+        gap: 12,
+        padding: "24px 0 16px",
+        borderBottom: "1px solid #ffffff0f",
+        marginBottom: 8,
+        position: "sticky",
+        top: 0,
+        background: "linear-gradient(160deg, #0a0d14 0%, #0d1018 100%)",
+        zIndex: 10,
+      }}>
+        {screen !== "home" && (
+          <button onClick={goBack} style={{
+            background: "#1a1e2a",
+            border: "1px solid #ffffff12",
+            color: "#aaa",
+            fontSize: 18,
+            cursor: "pointer",
+            padding: "8px 12px",
+            borderRadius: 8,
+            lineHeight: 1,
+            flexShrink: 0,
+          }}>←</button>
+        )}
+        <div style={{ flex: 1 }}>
+          <div style={{ fontSize: 10, letterSpacing: 3, color: "#555", textTransform: "uppercase", marginBottom: 2 }}>
+            Révision
+          </div>
+          <div style={{ fontSize: 19, fontWeight: "bold", letterSpacing: -0.5, lineHeight: 1.2 }}>
+            {headerTitle}
+          </div>
+        </div>
+        {screen === "home" && (
+          <div style={{
+            background: "#1a1e2a",
+            border: "1px solid #ffffff10",
+            borderRadius: 10,
+            padding: "6px 10px",
+            fontSize: 11,
+            color: "#555",
+            letterSpacing: 1,
+          }}>
+            📋 {Object.keys(MATIERES).length} matières
+          </div>
+        )}
+      </div>
+
+      <div style={{ width: "100%", maxWidth: 600, marginTop: 16 }}>
+
+        {/* ── HOME ── */}
+        {screen === "home" && (
+          <div>
+            <p style={{ color: "#555", fontSize: 13, marginBottom: 20, letterSpacing: 0.5 }}>
+              Choisis une matière pour commencer :
+            </p>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+              {MATIERE_NAMES.map(name => (
+                <button key={name} onClick={() => startMatiere(name)} style={{
+                  background: "linear-gradient(135deg, #131720 0%, #111520 100%)",
+                  border: `1px solid ${MATIERES[name].color}22`,
+                  borderRadius: 16,
+                  padding: "20px 16px",
+                  cursor: "pointer",
+                  textAlign: "left",
+                  color: "#f0ece4",
+                  fontFamily: "inherit",
+                  transition: "all 0.15s",
+                  position: "relative",
+                  overflow: "hidden",
+                }}>
+                  <div style={{
+                    position: "absolute", top: 0, right: 0, width: 60, height: 60,
+                    background: `radial-gradient(circle at top right, ${MATIERES[name].color}18, transparent 70%)`,
+                    borderRadius: "0 16px 0 0",
+                  }}/>
+                  <div style={{ fontSize: 26, marginBottom: 10 }}>{MATIERES[name].icon}</div>
+                  <div style={{ fontSize: 14, fontWeight: "bold", color: MATIERES[name].color, marginBottom: 4 }}>
+                    {name.charAt(0).toUpperCase() + name.slice(1)}
+                  </div>
+                  <div style={{ fontSize: 11, color: "#444" }}>
+                    {MATIERES[name].fiches.length} fiches
+                  </div>
+                  <div style={{ fontSize: 11, color: "#444" }}>
+                    {MATIERES[name].quiz.length} questions
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ── MATIERE MENU ── */}
+        {screen === "matiere" && matiere && (
+          <div>
+            <div style={{
+              background: `${accent}0d`,
+              border: `1px solid ${accent}20`,
+              borderRadius: 12,
+              padding: "12px 16px",
+              marginBottom: 20,
+              display: "flex",
+              justifyContent: "space-between",
+              fontSize: 12,
+              color: "#666",
+            }}>
+              <span>📖 {matiere.fiches.length} fiches de révision</span>
+              <span>🎯 {matiere.quiz.length} questions quiz</span>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              {[
+                { m: "fiches", icon: "📖", label: "Fiches de révision", sub: `${matiere.fiches.length} thèmes · recherche intégrée` },
+                { m: "quiz", icon: "🎯", label: "Quiz", sub: `${matiere.quiz.length} questions · score final` },
+                ...(selectedMatiere === "histoire-géo" ? [{ m: "carte", icon: "🗺️", label: "Carte de France", sub: "Métropoles · DROM · Fleuves · Reliefs" }] : []),
+              ].map(({ m, icon, label, sub }) => (
+                <button key={m} onClick={() => startMode(m)} style={{
+                  background: "linear-gradient(135deg, #131720 0%, #111520 100%)",
+                  border: `2px solid ${accent}30`,
+                  borderRadius: 14,
+                  padding: "20px 18px",
+                  cursor: "pointer",
+                  textAlign: "left",
+                  color: "#f0ece4",
+                  fontFamily: "inherit",
+                }}>
+                  <div style={{ fontSize: 22, marginBottom: 6 }}>{icon}</div>
+                  <div style={{ fontSize: 16, fontWeight: "bold", color: accent }}>{label}</div>
+                  <div style={{ fontSize: 12, color: "#555", marginTop: 4 }}>{sub}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ── FICHES ── */}
+        {screen === "fiches" && matiere && (
+          <div>
+            {/* Search */}
+            <div style={{ marginBottom: 16, position: "relative" }}>
+              <input
+                value={searchTerm}
+                onChange={e => setSearchTerm(e.target.value)}
+                placeholder="🔍  Rechercher un terme…"
+                style={{
+                  width: "100%", boxSizing: "border-box",
+                  background: "#141720", border: `1px solid ${accent}25`,
+                  borderRadius: 10, padding: "10px 14px",
+                  color: "#f0ece4", fontFamily: "inherit", fontSize: 13,
+                  outline: "none",
+                }}
+              />
+              {searchTerm && (
+                <button onClick={() => setSearchTerm("")} style={{
+                  position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)",
+                  background: "none", border: "none", color: "#555", cursor: "pointer", fontSize: 16,
+                }}>×</button>
+              )}
+            </div>
+
+            {/* Search results */}
+            {searchTerm.length > 1 ? (
+              <div>
+                <div style={{ fontSize: 12, color: "#555", marginBottom: 10 }}>
+                  {searchResults.length} résultat{searchResults.length !== 1 ? "s" : ""} pour « {searchTerm} »
+                </div>
+                {searchResults.length === 0 ? (
+                  <div style={{ color: "#444", fontSize: 13, textAlign: "center", padding: "30px 0" }}>
+                    Aucun résultat trouvé.
+                  </div>
+                ) : (
+                  <div style={{ background: "#141720", borderRadius: 16, border: `1px solid ${accent}25`, overflow: "hidden" }}>
+                    {searchResults.map((item, i) => (
+                      <div key={i} style={{
+                        padding: "12px 16px",
+                        borderBottom: i < searchResults.length - 1 ? "1px solid #ffffff07" : "none",
+                      }}>
+                        <div style={{ fontSize: 10, color: "#444", marginBottom: 4, textTransform: "uppercase", letterSpacing: 1 }}>
+                          {item.ficheTitle}
+                        </div>
+                        <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+                          <span style={{
+                            background: `${accent}20`, color: accent, borderRadius: 6,
+                            padding: "2px 8px", fontSize: 11, fontWeight: "bold",
+                            whiteSpace: "nowrap", flexShrink: 0,
+                          }}>{item.terme}</span>
+                          <span style={{ fontSize: 12, color: "#bbb", lineHeight: 1.5 }}>{item.def}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <>
+                {/* Legend */}
+                <div style={{
+                  display: "flex", gap: 8, marginBottom: 12, flexWrap: "wrap",
+                  background: "#0f1218", borderRadius: 10, padding: "8px 12px",
+                  border: "1px solid #ffffff08",
+                }}>
+                  <span style={{ fontSize: 10, color: "#555", marginRight: 4, alignSelf: "center", letterSpacing: 1, textTransform: "uppercase" }}>Niveau :</span>
+                  {[
+                    { color: "#f4b8c0", border: "#e8a0a8", label: "Incontournable" },
+                    { color: "#f5d48a", border: "#e8c87a", label: "Important" },
+                    { color: "#a8d8b0", border: "#90c8a0", label: "Utile" },
+                  ].map(({ color, border, label }) => (
+                    <span key={label} style={{
+                      display: "flex", alignItems: "center", gap: 4,
+                      fontSize: 10, color: color,
+                      background: `${border}18`, border: `1px solid ${border}44`,
+                      borderRadius: 4, padding: "2px 7px",
+                    }}>
+                      <span style={{ width: 6, height: 6, borderRadius: "50%", background: color, display: "inline-block" }}/>
+                      {label}
+                    </span>
+                  ))}
+                </div>
+
+                {/* Fiche tabs */}
+                <div style={{ display: "flex", gap: 6, marginBottom: 14, flexWrap: "wrap" }}>
+                  {matiere.fiches.map((f, i) => (
+                    <button key={i} onClick={() => setFicheIdx(i)} style={{
+                      background: ficheIdx === i ? accent : "#141720",
+                      color: ficheIdx === i ? "#0d1018" : "#666",
+                      border: ficheIdx === i ? "none" : "1px solid #ffffff10",
+                      borderRadius: 8,
+                      padding: "5px 11px",
+                      fontSize: 11,
+                      cursor: "pointer",
+                      fontFamily: "inherit",
+                      fontWeight: ficheIdx === i ? "bold" : "normal",
+                    }}>{f.titre}</button>
+                  ))}
+                </div>
+
+                <div style={{ background: "#141720", borderRadius: 16, border: `1px solid ${accent}25`, overflow: "hidden" }}>
+                  <div style={{
+                    background: `${accent}12`,
+                    borderBottom: `1px solid ${accent}20`,
+                    padding: "13px 16px",
+                    fontSize: 13,
+                    fontWeight: "bold",
+                    color: accent,
+                  }}>{matiere.fiches[ficheIdx].titre}</div>
+                  {matiere.fiches[ficheIdx].contenu.map((item, i) => {
+                    const niveauStyle = item.niveau === 1
+                      ? { bg: "rgba(255,182,193,0.07)", border: "#e8a0a8", dot: "#f4b8c0", label: "Incontournable" }
+                      : item.niveau === 2
+                      ? { bg: "rgba(255,218,168,0.07)", border: "#e8c87a", dot: "#f5d48a", label: "Important" }
+                      : item.niveau === 3
+                      ? { bg: "rgba(180,230,180,0.06)", border: "#90c8a0", dot: "#a8d8b0", label: "Utile" }
+                      : null;
+                    return (
+                    <div key={i} style={{
+                      padding: "12px 16px",
+                      borderBottom: i < matiere.fiches[ficheIdx].contenu.length - 1 ? "1px solid #ffffff07" : "none",
+                      background: niveauStyle ? `${niveauStyle.bg}` : "transparent",
+                      borderLeft: niveauStyle ? `3px solid ${niveauStyle.border}` : "3px solid transparent",
+                    }}>
+                      <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 4, flexWrap: "wrap" }}>
+                        <span style={{
+                          background: `${accent}18`,
+                          color: accent,
+                          borderRadius: 6,
+                          padding: "2px 9px",
+                          fontSize: 11,
+                          fontWeight: "bold",
+                          whiteSpace: "nowrap",
+                        }}>{item.terme}</span>
+                        {niveauStyle && (
+                          <span style={{
+                            fontSize: 10,
+                            color: niveauStyle.dot,
+                            background: `${niveauStyle.border}22`,
+                            border: `1px solid ${niveauStyle.border}44`,
+                            borderRadius: 4,
+                            padding: "1px 6px",
+                            fontWeight: "bold",
+                            letterSpacing: 0.5,
+                          }}>● {niveauStyle.label}</span>
+                        )}
+                      </div>
+                      <div style={{ fontSize: 12, color: "#bbb", lineHeight: 1.6, marginLeft: 2 }}>{item.def}</div>
+                      {item.ex && (
+                        <div style={{
+                          marginTop: 6,
+                          fontSize: 11,
+                          color: "#7a9fc0",
+                          background: "#0d1520",
+                          border: "1px solid #1a2a3a",
+                          borderRadius: 6,
+                          padding: "5px 10px",
+                          fontStyle: "italic",
+                          lineHeight: 1.5,
+                        }}>📎 {item.ex}</div>
+                      )}
+                    </div>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+          </div>
+        )}
+
+        {/* ── CARTE ── */}
+        {screen === "carte" && (
+          <div>
+            <div style={{ fontSize: 12, color: "#555", marginBottom: 12, textAlign: "center" }}>
+              Carte schématique de la France — principaux repères géographiques
+            </div>
+            <svg viewBox="0 0 400 460" style={{ width: "100%", maxWidth: 560, display: "block", margin: "0 auto" }}>
+              {/* Fond */}
+              <rect width="400" height="460" fill="#0d1018"/>
+
+              {/* Métropole — contour simplifié */}
+              <path d="M155,30 L210,25 L255,35 L285,55 L300,85 L310,120 L305,150 L320,175 L315,210 L295,235 L300,265 L280,290 L260,310 L240,330 L210,345 L185,355 L165,345 L140,330 L115,310 L95,285 L80,260 L75,230 L65,200 L70,170 L60,145 L65,115 L80,90 L100,65 L125,45 Z"
+                fill="#1a2035" stroke="#3a4a6a" strokeWidth="1.5"/>
+
+              {/* FLEUVES */}
+              {/* Seine */}
+              <path d="M170,85 Q185,95 195,110 Q200,125 185,135" fill="none" stroke="#5a8fc0" strokeWidth="1.5" strokeLinecap="round"/>
+              {/* Loire */}
+              <path d="M110,170 Q130,160 155,165 Q185,170 210,155 Q230,148 245,155" fill="none" stroke="#5a8fc0" strokeWidth="2" strokeLinecap="round"/>
+              {/* Rhône */}
+              <path d="M255,140 Q265,165 268,195 Q268,225 255,255 Q245,275 235,295" fill="none" stroke="#5a8fc0" strokeWidth="2" strokeLinecap="round"/>
+              {/* Garonne */}
+              <path d="M130,280 Q155,275 175,285 Q195,292 215,285 Q230,278 240,268" fill="none" stroke="#5a8fc0" strokeWidth="1.5" strokeLinecap="round"/>
+              {/* Rhin */}
+              <path d="M295,90 Q300,110 302,135 Q303,155 300,175" fill="none" stroke="#5a8fc0" strokeWidth="1.5" strokeLinecap="round"/>
+
+              {/* RELIEFS */}
+              {/* Alpes */}
+              <path d="M270,195 L280,180 L292,188 L285,200 L275,210 Z" fill="#4a5a3a" stroke="#6a8050" strokeWidth="1"/>
+              <text x="285" y="195" fontSize="7" fill="#8aaa68" textAnchor="middle">Alpes</text>
+              {/* Pyrénées */}
+              <path d="M130,318 L145,308 L165,306 L180,312 L175,324 L155,328 L135,326 Z" fill="#4a5a3a" stroke="#6a8050" strokeWidth="1"/>
+              <text x="155" y="322" fontSize="7" fill="#8aaa68" textAnchor="middle">Pyrénées</text>
+              {/* Massif Central */}
+              <ellipse cx="195" cy="250" rx="28" ry="20" fill="#3a4a2a" stroke="#5a7040" strokeWidth="1"/>
+              <text x="195" y="252" fontSize="6.5" fill="#8aaa68" textAnchor="middle">Massif</text>
+              <text x="195" y="261" fontSize="6.5" fill="#8aaa68" textAnchor="middle">Central</text>
+              {/* Vosges */}
+              <ellipse cx="278" cy="148" rx="12" ry="9" fill="#3a4a2a" stroke="#5a7040" strokeWidth="1"/>
+              <text x="278" y="151" fontSize="6" fill="#8aaa68" textAnchor="middle">Vosges</text>
+              {/* Jura */}
+              <ellipse cx="272" cy="178" rx="10" ry="7" fill="#3a4a2a" stroke="#5a7040" strokeWidth="1"/>
+              <text x="272" y="180" fontSize="6" fill="#8aaa68" textAnchor="middle">Jura</text>
+
+              {/* MÉTROPOLES — points */}
+              {[
+                { x: 183, y: 98, label: "Paris", capitale: true },
+                { x: 255, y: 228, label: "Lyon" },
+                { x: 248, y: 308, label: "Marseille" },
+                { x: 135, y: 295, label: "Toulouse" },
+                { x: 100, y: 175, label: "Nantes" },
+                { x: 168, y: 145, label: "Tours" },
+                { x: 270, y: 248, label: "Grenoble" },
+                { x: 150, y: 75, label: "Rouen" },
+                { x: 122, y: 235, label: "Bordeaux" },
+                { x: 215, y: 92, label: "Reims" },
+                { x: 250, y: 73, label: "Strasbourg" },
+                { x: 108, y: 75, label: "Caen" },
+                { x: 75, y: 125, label: "Rennes" },
+                { x: 248, y: 290, label: "Montpellier" },
+                { x: 232, y: 270, label: "Nîmes" },
+                { x: 176, y: 58, label: "Lille" },
+              ].map(({ x, y, label, capitale }) => (
+                <g key={label}>
+                  <circle cx={x} cy={y} r={capitale ? 5 : 3}
+                    fill={capitale ? "#f5d48a" : "#e8a0a8"}
+                    stroke={capitale ? "#c8a050" : "#c07080"}
+                    strokeWidth="1"/>
+                  <text x={x + (x > 250 ? -4 : 6)} y={y + 1}
+                    fontSize={capitale ? "8" : "7"}
+                    fill={capitale ? "#f5d48a" : "#d4c0c8"}
+                    textAnchor={x > 250 ? "end" : "start"}
+                    fontWeight={capitale ? "bold" : "normal"}>
+                    {label}
+                  </text>
+                </g>
+              ))}
+
+              {/* Fleuve labels */}
+              <text x="192" y="107" fontSize="7" fill="#5a8fc0" transform="rotate(-30,192,107)">Seine</text>
+              <text x="178" y="158" fontSize="7" fill="#5a8fc0">Loire</text>
+              <text x="272" y="220" fontSize="7" fill="#5a8fc0" transform="rotate(85,272,220)">Rhône</text>
+              <text x="165" y="298" fontSize="7" fill="#5a8fc0">Garonne</text>
+              <text x="304" y="135" fontSize="7" fill="#5a8fc0" transform="rotate(90,304,135)">Rhin</text>
+
+              {/* DROM — mini cartes */}
+              <rect x="10" y="340" width="80" height="50" rx="4" fill="#161c28" stroke="#2a3548" strokeWidth="1"/>
+              <text x="50" y="355" fontSize="7" fill="#888" textAnchor="middle" fontWeight="bold">DROM-COM</text>
+              {[
+                { x: 18, y: 375, label: "Guadeloupe 971", color: "#a8d8b0" },
+                { x: 18, y: 385, label: "Martinique 972", color: "#a8d8b0" },
+                { x: 55, y: 375, label: "Guyane 973", color: "#a8d8b0" },
+                { x: 55, y: 385, label: "Réunion 974", color: "#a8d8b0" },
+              ].map(({ x, y, label, color }) => (
+                <text key={label} x={x} y={y} fontSize="5.5" fill={color}>{label}</text>
+              ))}
+
+              {/* Légende */}
+              <rect x="308" y="340" width="82" height="105" rx="4" fill="#161c28" stroke="#2a3548" strokeWidth="1"/>
+              <text x="349" y="354" fontSize="7" fill="#888" textAnchor="middle" fontWeight="bold">Légende</text>
+              <circle cx="318" cy="365" r="4" fill="#f5d48a" stroke="#c8a050" strokeWidth="1"/>
+              <text x="326" y="368" fontSize="6.5" fill="#d4c0c8">Capitale</text>
+              <circle cx="318" cy="378" r="3" fill="#e8a0a8" stroke="#c07080" strokeWidth="1"/>
+              <text x="326" y="381" fontSize="6.5" fill="#d4c0c8">Métropole</text>
+              <line x1="314" y1="391" x2="328" y2="391" stroke="#5a8fc0" strokeWidth="2"/>
+              <text x="332" y="394" fontSize="6.5" fill="#d4c0c8">Fleuve</text>
+              <rect x="314" y="400" width="12" height="7" rx="1" fill="#3a4a2a" stroke="#5a7040" strokeWidth="0.5"/>
+              <text x="330" y="407" fontSize="6.5" fill="#d4c0c8">Relief</text>
+              <rect x="314" y="413" width="12" height="7" rx="1" fill="#1a2035" stroke="#3a4a6a" strokeWidth="1"/>
+              <text x="330" y="420" fontSize="6.5" fill="#d4c0c8">Territoire</text>
+              <text x="332" y="431" fontSize="5.5" fill="#666">Métropole Fr.</text>
+              <circle cx="318" cy="435" r="3" fill="#a8d8b0" stroke="#70a878" strokeWidth="0.5"/>
+              <text x="326" y="438" fontSize="6.5" fill="#d4c0c8">DROM</text>
+
+              {/* Mers */}
+              <text x="52" y="165" fontSize="8" fill="#2a4a6a" textAnchor="middle" transform="rotate(-75,52,165)">Atlantique</text>
+              <text x="342" y="270" fontSize="7" fill="#2a4a6a" textAnchor="middle" transform="rotate(75,342,270)">Méditerranée</text>
+              <text x="185" y="18" fontSize="7" fill="#2a4a6a" textAnchor="middle">Manche</text>
+            </svg>
+
+            <div style={{
+              marginTop: 12, fontSize: 11, color: "#555", textAlign: "center",
+              background: "#141720", borderRadius: 8, padding: "8px 12px",
+              border: "1px solid #ffffff08",
+            }}>
+              Carte schématique · positions approximatives · brevet 2025-2026
+            </div>
+          </div>
+        )}
+
+
+        {/* ── QUIZ ── */}
+        {screen === "quiz" && matiere && (
+          <div>
+            {quizDone ? (
+              <div style={{ textAlign: "center", padding: "40px 0" }}>
+                <div style={{ fontSize: 54, marginBottom: 14 }}>
+                  {score === matiere.quiz.length ? "🏆" : score >= matiere.quiz.length * 0.8 ? "🎉" : score >= matiere.quiz.length * 0.5 ? "👍" : "💪"}
+                </div>
+                <div style={{ fontSize: 38, fontWeight: "bold", color: accent, marginBottom: 6 }}>
+                  {score} / {matiere.quiz.length}
+                </div>
+                <div style={{
+                  display: "inline-block",
+                  background: `${accent}18`,
+                  border: `1px solid ${accent}30`,
+                  borderRadius: 20,
+                  padding: "4px 14px",
+                  fontSize: 13,
+                  color: accent,
+                  marginBottom: 20,
+                }}>
+                  {Math.round((score / matiere.quiz.length) * 100)}%
+                </div>
+                <div style={{ color: "#666", fontSize: 14, marginBottom: 32 }}>
+                  {score === matiere.quiz.length ? "Parfait, tu maîtrises tout !" :
+                    score >= matiere.quiz.length * 0.8 ? "Très bien, encore un petit effort !" :
+                    score >= matiere.quiz.length * 0.5 ? "Pas mal, reprends les fiches pour progresser !" :
+                    "Reprends les fiches et réessaie !"}
+                </div>
+                <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
+                  <button onClick={() => startMode("quiz")} style={{
+                    background: accent,
+                    color: "#0d1018",
+                    border: "none",
+                    borderRadius: 10,
+                    padding: "12px 22px",
+                    fontSize: 14,
+                    fontWeight: "bold",
+                    cursor: "pointer",
+                    fontFamily: "inherit",
+                  }}>Recommencer</button>
+                  <button onClick={() => startMode("fiches")} style={{
+                    background: "#141720",
+                    color: "#aaa",
+                    border: "1px solid #2a2e3a",
+                    borderRadius: 10,
+                    padding: "12px 22px",
+                    fontSize: 14,
+                    cursor: "pointer",
+                    fontFamily: "inherit",
+                  }}>Voir les fiches</button>
+                </div>
+              </div>
+            ) : (
+              <div>
+                {/* Progress */}
+                <div style={{ marginBottom: 20 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#555", marginBottom: 6 }}>
+                    <span>Question {quizIdx + 1} / {matiere.quiz.length}</span>
+                    <span style={{ color: accent }}>✓ {score} correct{score > 1 ? "s" : ""}</span>
+                  </div>
+                  <div style={{ height: 3, background: "#1a1e2a", borderRadius: 3 }}>
+                    <div style={{
+                      height: "100%",
+                      background: `linear-gradient(90deg, ${accent}aa, ${accent})`,
+                      borderRadius: 3,
+                      width: `${pct}%`,
+                      transition: "width 0.35s ease",
+                    }} />
+                  </div>
+                </div>
+
+                <div style={{
+                  background: "#141720",
+                  borderRadius: 14,
+                  padding: "20px 16px",
+                  border: "1px solid #ffffff0d",
+                  marginBottom: 16,
+                  fontSize: 15,
+                  lineHeight: 1.6,
+                  color: "#e8e4dc",
+                }}>{matiere.quiz[quizIdx].q}</div>
+
+                <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
+                  {matiere.quiz[quizIdx].r.map((rep, i) => {
+                    const isCorrect = i === matiere.quiz[quizIdx].correct;
+                    const isChosen = i === quizAnswered;
+                    let bg = "#141720", border = "#ffffff10", col = "#d8d4cc";
+                    if (quizAnswered !== null) {
+                      if (isCorrect) { bg = "#0e2010"; border = "#4caf50"; col = "#a5d6a7"; }
+                      else if (isChosen) { bg = "#200e0e"; border = "#e57373"; col = "#ef9a9a"; }
+                    }
+                    return (
+                      <button key={i} onClick={() => answerQuiz(i)} style={{
+                        background: bg,
+                        border: `2px solid ${border}`,
+                        borderRadius: 10,
+                        padding: "12px 14px",
+                        cursor: quizAnswered === null ? "pointer" : "default",
+                        textAlign: "left",
+                        color: col,
+                        fontFamily: "inherit",
+                        fontSize: 13,
+                        lineHeight: 1.4,
+                        transition: "all 0.2s",
+                        display: "flex",
+                        alignItems: "flex-start",
+                        gap: 10,
+                      }}>
+                        <span style={{
+                          background: quizAnswered === null ? "#1e2230" : (isCorrect ? "#1a3a1a" : isChosen ? "#3a1a1a" : "#1e2230"),
+                          color: quizAnswered === null ? "#555" : (isCorrect ? "#4caf50" : isChosen ? "#e57373" : "#555"),
+                          borderRadius: 5,
+                          padding: "1px 7px",
+                          fontSize: 11,
+                          fontWeight: "bold",
+                          flexShrink: 0,
+                          marginTop: 1,
+                        }}>
+                          {["A", "B", "C", "D"][i]}
+                        </span>
+                        <span>{rep}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {quizAnswered !== null && (
+                  <button onClick={nextQuiz} style={{
+                    marginTop: 16,
+                    width: "100%",
+                    background: `linear-gradient(135deg, ${accent}dd, ${accent})`,
+                    color: "#0d1018",
+                    border: "none",
+                    borderRadius: 10,
+                    padding: "14px",
+                    fontSize: 14,
+                    fontWeight: "bold",
+                    cursor: "pointer",
+                    fontFamily: "inherit",
+                    letterSpacing: 0.3,
+                  }}>
+                    {quizIdx + 1 >= matiere.quiz.length ? "Voir le résultat →" : "Question suivante →"}
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+      </div>
+    </div>
+  );
+}
+
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<BrevetApp />);
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(()=>{});
+    }
+  </script>
+</body>
+</html>
